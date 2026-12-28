@@ -144,7 +144,6 @@ final class HuntUITests: XCTestCase {
         app.buttons["End live"].tap()
         let returned = app.staticTexts["Where to?"].waitForExistence(timeout: 5)
         snap("13-live-closed")
-        try? app.debugDescription.write(toFile: "/tmp/shots/tree.txt", atomically: true, encoding: .utf8)
         XCTAssertTrue(returned)
     }
 

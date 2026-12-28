@@ -16,6 +16,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
     private var lastLook = Date.distantPast
     private var lastFingerprint: [UInt8] = []
     private var lastLines: [ScreenshotReader.Line] = []
+    private var isStopping = false
     /// Everything above is only touched on this queue.
     private let queue = DispatchQueue(label: "cabhustle.live")
     private var timer: DispatchSourceTimer?
@@ -62,6 +63,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
     }
 
     private func step(_ frame: CVPixelBuffer?) {
+        guard !isStopping else { return }
         lastLook = .now
         guard let current = store.session, Date.now.timeIntervalSince(startedAt) < Self.longestSession else {
             return stop()
@@ -102,10 +104,15 @@ final class SampleHandler: RPBroadcastSampleHandler {
     }
 
     private func stop() {
+        guard !isStopping else { return }
+        isStopping = true
         stopTimer()
-        finishBroadcastWithError(NSError(domain: "CabHustle", code: 0, userInfo: [
-            NSLocalizedDescriptionKey: "Cab Hustle finished comparing.",
-        ]))
+        // Not from our own queue: finishing can call `broadcastFinished`, which waits for it.
+        DispatchQueue.main.async { [self] in
+            finishBroadcastWithError(NSError(domain: "CabHustle", code: 0, userInfo: [
+                NSLocalizedDescriptionKey: "Cab Hustle finished comparing.",
+            ]))
+        }
     }
 
     /// Brightness at a grid of points: enough to tell whether anything on screen moved.

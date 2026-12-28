@@ -41,7 +41,7 @@ iOS doesn't let one app read or control another, or draw over it, so each side i
 
 - **Live** uses a screen recording extension, [`SampleHandler.swift`](CabHustleLive/SampleHandler.swift). It reads one frame a second
   in memory and never saves or sends it. iOS limits it to about 50 MB, so it uses the faster, less precise text reader and only
-  believes a fare it has read twice.
+  believes a fare that is still there on a second look.
 
 There's no server and no analytics. Your Uber sign-in lives in the app's web storage on your phone.
 
