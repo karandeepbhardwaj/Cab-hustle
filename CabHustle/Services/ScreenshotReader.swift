@@ -10,9 +10,36 @@ enum ScreenshotReader {
     }
 
     static func quotes(in image: CGImage, from provider: Provider) async throws -> [Quote] {
-        let lines = try await Task.detached(priority: .userInitiated) { try recognize(image) }.value
-        return PageReading(rides: rides(in: lines), signIn: false, challenge: false, unavailable: false)
+        let rides = try await Task.detached(priority: .userInitiated) { try readRides(in: image) }.value
+        return PageReading(rides: rides, signIn: false, challenge: false, unavailable: false)
             .quotes(from: provider)
+    }
+
+    private static func readRides(in image: CGImage) throws -> [PageReading.Ride] {
+        var lines = try recognize(image)
+        let priced = Set(rides(in: lines).map(\.name))
+        // Now and then a price is garbled in the full screen but reads fine up close.
+        for row in rows(in: lines) where !priced.contains(row.name) {
+            if let text = try priceUpClose(in: image, y: row.y) {
+                lines.append(Line(text: text, box: CGRect(x: 0.75, y: row.y - 0.01, width: 0.2, height: 0.02)))
+            }
+        }
+        return rides(in: lines)
+    }
+
+    private static func priceUpClose(in image: CGImage, y: CGFloat) throws -> String? {
+        let width = CGFloat(image.width), height = CGFloat(image.height)
+        let strip = CGRect(x: width * 0.55, y: (y - 0.022) * height, width: width * 0.45, height: height * 0.044)
+        guard let crop = image.cropping(to: strip.integral) else { return nil }
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = false
+        request.recognitionLanguages = ["en-US"]
+        try VNImageRequestHandler(cgImage: crop).perform([request])
+        return (request.results ?? []).lazy
+            .flatMap { $0.topCandidates(5) }
+            .compactMap { priceText(in: $0.string) }
+            .first
     }
 
     static func recognize(_ image: CGImage) throws -> [Line] {
@@ -30,10 +57,7 @@ enum ScreenshotReader {
 
     /// Pairs each ride name with the price on its row.
     static func rides(in lines: [Line]) -> [PageReading.Ride] {
-        let rows = lines.compactMap { line -> (name: String, y: CGFloat)? in
-            let name = line.text.replacing(price, with: "").trimmingCharacters(in: .whitespaces)
-            return isRideName(name) ? (name, line.box.midY) : nil
-        }
+        let rows = rows(in: lines)
         func row(near line: Line) -> Int? {
             let nearest = rows.indices.min { abs(rows[$0].y - line.box.midY) < abs(rows[$1].y - line.box.midY) }
             // About a row's height. Anything further off belongs to something else on screen.
@@ -57,6 +81,13 @@ enum ScreenshotReader {
         }
         return rows.indices.compactMap { index in
             prices[index].map { PageReading.Ride(name: rows[index].name, price: $0, eta: etas[index]) }
+        }
+    }
+
+    private static func rows(in lines: [Line]) -> [(name: String, y: CGFloat)] {
+        lines.compactMap { line in
+            let name = line.text.replacing(price, with: "").trimmingCharacters(in: .whitespaces)
+            return isRideName(name) ? (name, line.box.midY) : nil
         }
     }
 

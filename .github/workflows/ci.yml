@@ -34,7 +34,7 @@ jobs:
           names = [d for r, ds in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in ds if 'iPhone' in d['name'] and 'Pro' in d['name'] and 'Max' not in d['name']]
           print(names[-1]['udid'])")
           xcrun simctl boot "$device" || true
-          (while sleep 12; do pid=$(pgrep -x CabHustle | head -1); [ -n "$pid" ] && sample "$pid" 1 -mayDie -file "/tmp/shots/sample-$(date +%H%M%S).txt" >/dev/null 2>&1; ps -o %cpu=,etime= -p "$pid" >> /tmp/shots/cpu.txt 2>/dev/null; done) &
+          (while sleep 12; do pid=$(pgrep -x CabHustle | head -1 || true); [ -n "$pid" ] || continue; sample "$pid" 1 -mayDie -file "/tmp/shots/sample-$(date +%H%M%S).txt" >/dev/null 2>&1 || true; done) &
           TEST_RUNNER_SNAPSHOT_DIR=/tmp/shots xcodebuild test -project CabHustle.xcodeproj -scheme CabHustle \
             -only-testing:${{ matrix.only }} -parallel-testing-enabled NO \
             -destination "id=$device" CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/build.log
