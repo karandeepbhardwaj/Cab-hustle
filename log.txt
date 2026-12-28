@@ -1,0 +1,140 @@
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME CabHustleUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.karandeepbhardwaj.cabhustle.uitests.xctrunner --macro-expansion TESTPRODUCTNAME CabHustleUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.karandeepbhardwaj.cabhustle.uitests --copy-value UIDeviceFamily /Users/runner/Library/Developer/Xcode/DerivedData/CabHustle-fyldkmnyiqzalbfihgwlwbuwlkvs/Build/Products/Debug-iphonesimulator/CabHustleUITests-Runner.app/PlugIns/CabHustleUITests.xctest/Info.plist --outdir /Users/runner/Library/Developer/Xcode/DerivedData/CabHustle-fyldkmnyiqzalbfihgwlwbuwlkvs/Build/Products/Debug-iphonesimulator/CabHustleUITests-Runner.app -- /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+    t =      nans Interface orientation changed to Portrait
+    t =     0.00s Start Test at 2026-12-28 06:21:21.938
+    t =     0.98s     Launch com.karandeepbhardwaj.cabhustle
+    t =     0.98s Open com.karandeepbhardwaj.cabhustle
+    t =     0.98s Set Up
+    t =    11.28s         Setting up automation session
+    t =    15.48s         Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    22.46s Waiting 20.0s for "Where to?" StaticText to exist
+    t =    23.50s     Checking `Expect predicate `existsNoRetry == 1` for object "Where to?" StaticText`
+    t =    23.51s         Checking existence of `"Where to?" StaticText`
+    t =    28.39s Added attachment named '1-plan'
+    t =    28.41s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    28.41s Tap Button (First Match)
+    t =    28.42s     Find the Button (First Match)
+    t =    28.48s     Check for interrupting elements affecting "Toronto Pearson Airport, 6301 Silver Dart Dr, Mississauga, ON" Button
+    t =    30.34s     Synthesize event
+    t =    30.81s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    30.87s Find the "Compare fares" Button
+    t =    34.33s     Find the "Compare fares" Button
+    t =    34.33s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    34.33s Added attachment named '2-trip'
+    t =    34.33s Tap "Compare fares" Button
+    t =    34.39s     Check for interrupting elements affecting "Compare fares" Button
+    t =    34.43s     Synthesize event
+    t =    34.73s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    38.03s Waiting 5.0s for "Checking both" StaticText to exist
+    t =    39.11s         Checking existence of `"Checking both" StaticText`
+    t =    39.11s     Checking `Expect predicate `existsNoRetry == 1` for object "Checking both" StaticText`
+    t =    43.93s Added attachment named '3-hunting'
+    t =    43.94s Waiting 40.0s for "headline" StaticText to exist
+    t =    44.97s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    44.98s         Checking existence of `"headline" StaticText`
+    t =    48.84s         Capturing element debug description
+    t =    49.01s         Checking existence of `"headline" StaticText`
+    t =    49.01s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    53.12s         Capturing element debug description
+    t =    54.00s         Checking existence of `"headline" StaticText`
+    t =    54.00s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    54.91s Find the "headline" StaticText
+    t =    55.21s Find the "book" Button
+    t =    56.62s Added attachment named '4-results'
+    t =    56.63s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    56.63s Tap "Watch Uber" Button
+    t =    56.64s     Find the "Watch Uber" Button
+    t =    56.86s     Check for interrupting elements affecting "Watch Uber" Button
+    t =    56.96s     Synthesize event
+    t =    57.30s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    58.51s     Find the "headline" StaticText
+    t =    58.51s Checking `Expect predicate `label == "Lyft saves you $2.82"` for object "headline" StaticText`
+    t =    58.65s     Capturing element debug description
+    t =    58.72s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    58.88s         Find: Descendants matching type StaticText
+    t =    58.88s         Find: Elements matching predicate '"headline" IN identifiers'
+    t =    58.88s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    58.97s         Find: Descendants matching type StaticText
+    t =    58.98s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    60.55s Checking `Expect predicate `label == "Lyft saves you $2.82"` for object "headline" StaticText`
+    t =    60.56s     Find the "headline" StaticText
+    t =    61.60s     Capturing element debug description
+    t =    65.56s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    65.79s         Find: Descendants matching type StaticText
+    t =    65.79s         Find: Elements matching predicate '"headline" IN identifiers'
+    t =    65.80s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    65.91s         Find: Descendants matching type StaticText
+    t =    65.92s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    75.52s     Find the "headline" StaticText
+    t =    75.52s Checking `Expect predicate `label == "Lyft saves you $2.82"` for object "headline" StaticText`
+    t =    75.63s     Capturing element debug description
+    t =    75.73s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    75.84s         Find: Descendants matching type StaticText
+    t =    75.85s         Find: Elements matching predicate '"headline" IN identifiers'
+    t =    75.85s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    75.97s         Find: Descendants matching type StaticText
+    t =    75.97s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    77.51s     Find the "headline" StaticText
+    t =    77.51s Checking `Expect predicate `label == "Lyft saves you $2.82"` for object "headline" StaticText`
+    t =    78.33s     Capturing element debug description
+    t =    80.65s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    80.94s         Find: Descendants matching type StaticText
+    t =    80.94s         Find: Elements matching predicate '"headline" IN identifiers'
+    t =    80.95s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    81.19s         Find: Descendants matching type StaticText
+    t =    81.20s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    82.52s     Find the "headline" StaticText
+    t =    82.52s Checking `Expect predicate `label == "Lyft saves you $2.82"` for object "headline" StaticText`
+    t =    82.69s     Capturing element debug description
+    t =    82.91s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    83.08s         Find: Descendants matching type StaticText
+    t =    83.08s         Find: Elements matching predicate '"headline" IN identifiers'
+    t =    83.09s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    83.32s         Find: Descendants matching type StaticText
+    t =    83.32s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    88.50s     Find the "headline" StaticText
+    t =    88.50s Checking `Expect predicate `label == "Lyft saves you $2.82"` for object "headline" StaticText`
+    t =    88.63s     Capturing element debug description
+    t =    88.72s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    88.80s         Find: Descendants matching type StaticText
+    t =    88.80s         Find: Elements matching predicate '"headline" IN identifiers'
+    t =    88.80s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    88.89s         Find: Descendants matching type StaticText
+    t =    88.90s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    89.49s     Find the "headline" StaticText
+    t =    89.49s Checking `Expect predicate `label == "Lyft saves you $2.82"` for object "headline" StaticText`
+    t =    89.55s     Capturing element debug description
+    t =    89.61s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    89.70s         Find: Descendants matching type StaticText
+    t =    89.70s         Find: Elements matching predicate '"headline" IN identifiers'
+    t =    89.71s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    89.77s         Find: Descendants matching type StaticText
+    t =    89.78s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    90.51s Checking `Expect predicate `label == "Lyft saves you $2.82"` for object "headline" StaticText`
+    t =    90.52s     Find the "headline" StaticText
+    t =    91.42s     Capturing element debug description
+    t =    93.42s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    93.53s         Find: Descendants matching type StaticText
+    t =    93.53s         Find: Elements matching predicate '"headline" IN identifiers'
+    t =    93.54s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    93.72s         Find: Descendants matching type StaticText
+    t =    93.73s         Requesting snapshot of accessibility hierarchy for app with pid 9439
+    t =    94.50s     Find the "headline" StaticText
+    t =    94.50s Checking `Expect predicate `label == "Lyft saves you $2.82"` for object "headline" StaticText`
+    t =   110.12s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =   110.12s Added attachment named '5-watching'
+    t =   110.12s Tap "Stop" Button
+    t =   110.14s     Find the "Stop" Button
+    t =   110.85s     Check for interrupting elements affecting "Stop" Button
+    t =   112.00s     Synthesize event
+    t =   112.37s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =   112.38s Waiting 5.0s for "Watch Uber" Button to exist
+    t =   113.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Watch Uber" Button`
+    t =   113.39s         Checking existence of `"Watch Uber" Button`
+    t =   113.47s Tear Down
+** TEST SUCCEEDED **
+2026-12-28 06:20:27.408 appintentsmetadataprocessor[6930:24460] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+Ignoring --strip-bitcode because --sign was not passed
+Test Case '-[CabHustleUITests.HuntUITests testComparesThenWatches]' passed (114.193 seconds).
+Test Suite 'CabHustleUITests.xctest' passed at 2026-12-28 06:23:16.132.
+Test Suite 'HuntUITests' passed at 2026-12-28 06:23:16.132.
+Test Suite 'Selected tests' passed at 2026-12-28 06:23:16.133.
