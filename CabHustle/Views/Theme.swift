@@ -61,3 +61,34 @@ struct PressableStyle: ButtonStyle {
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }
+
+/// Small rounded button. The padding is part of the label, so the whole shape is tappable.
+struct PillButtonStyle: ButtonStyle {
+    var isRound = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.white)
+            .fixedSize()
+            .padding(.horizontal, isRound ? 0 : 14)
+            .frame(minWidth: 44, minHeight: 44)
+            .background(.white.opacity(0.1), in: .capsule)
+            .contentShape(.capsule)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+/// Full-width text button for the quieter choice.
+struct QuietButtonStyle: ButtonStyle {
+    var color: Color = .white.opacity(0.8)
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .foregroundStyle(color)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .contentShape(.rect)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}

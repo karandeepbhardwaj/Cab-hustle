@@ -87,8 +87,7 @@ struct LyftSetupView: View {
                         dismiss()
                         hunt.retry(.lyft)
                     }
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .buttonStyle(QuietButtonStyle(color: Theme.mint))
                 }
                 .padding(.horizontal, 20)
                 .background(Theme.ink)

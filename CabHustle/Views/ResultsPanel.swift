@@ -37,6 +37,7 @@ struct ResultsPanel: View {
                     Label("Use a Lyft screenshot", systemImage: "photo.badge.plus")
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(.rect)
                 }
             }
 
@@ -103,6 +104,7 @@ struct ResultsPanel: View {
                     .frame(width: 36, height: 36)
                     .background(.white.opacity(0.08), in: .circle)
                     .frame(width: 44, height: 44)
+                    .contentShape(.rect)
             }
             .accessibilityLabel("New trip")
         }
@@ -150,23 +152,13 @@ struct ResultsPanel: View {
                 Spacer(minLength: 0)
                 Button("Check both again", systemImage: "arrow.clockwise") { hunt.refresh() }
                     .labelStyle(.iconOnly)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .background(.white.opacity(0.1), in: .circle)
-                    .buttonStyle(PressableStyle())
+                    .buttonStyle(PillButtonStyle(isRound: true))
                     .disabled(hunt.isChecking)
                 Button(hunt.isWatching ? "Stop" : "Watch Uber",
                        systemImage: hunt.isWatching ? "stop.fill" : "waveform.path.ecg") {
                     hunt.isWatching ? hunt.stopWatching() : hunt.startWatching()
                 }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
-                .fixedSize()
-                .padding(.horizontal, 14)
-                .frame(minHeight: 44)
-                .background(.white.opacity(0.1), in: .capsule)
-                .buttonStyle(PressableStyle())
+                .buttonStyle(PillButtonStyle())
             }
         }
         .padding(14)

@@ -18,9 +18,7 @@ struct HuntingPanel: View {
                 ForEach(Provider.allCases) { LaneCard(source: hunt.source($0)) }
             }
             Button("Cancel") { hunt.finish() }
-                .font(.headline)
-                .foregroundStyle(.white.opacity(0.8))
-                .frame(maxWidth: .infinity, minHeight: 50)
+                .buttonStyle(QuietButtonStyle())
         }
     }
 }

@@ -12,6 +12,12 @@ struct RootView: View {
     @State private var panelHeight: CGFloat = 380
     @AppStorage("hasSeenIntro") private var hasSeenIntro = false
 
+    /// Read from the window, because SwiftUI's own bottom inset changes with the keyboard.
+    private var homeInset: CGFloat {
+        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+        return scene?.windows.first?.safeAreaInsets.bottom ?? 0
+    }
+
     private var pickup: Place? { chosenPickup ?? location.current }
 
     var body: some View {
@@ -20,7 +26,7 @@ struct RootView: View {
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
 
-            TripMap(pickup: pickup, destination: destination, bottomInset: panelHeight)
+            TripMap(pickup: pickup, destination: destination, bottomInset: panelHeight + homeInset)
                 .ignoresSafeArea()
                 .background(Theme.ink)
 
@@ -91,6 +97,6 @@ struct RootView: View {
                 }
                 .ignoresSafeArea(edges: .bottom)
         }
-        .onGeometryChange(for: CGFloat.self) { ($0.size.height + $0.safeAreaInsets.bottom).rounded() } action: { panelHeight = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { panelHeight = $0 }
     }
 }

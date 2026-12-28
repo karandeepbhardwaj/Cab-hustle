@@ -82,6 +82,7 @@ struct PlanPanel: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.8))
                         .frame(width: 48, height: 48)
+                        .contentShape(.rect)
                 }
                 .accessibilityLabel("Swap pickup and destination")
                 .padding(.trailing, 4)
