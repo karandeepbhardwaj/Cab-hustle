@@ -38,16 +38,13 @@ struct RootView: View {
 
             panel
 
-            if hunt.isChecking {
-                AuroraGlow().transition(.opacity.animation(.easeInOut(duration: 0.7)))
-            }
+            AuroraGlow(isOn: hunt.isChecking)
         }
         // Search runs in a sheet. Its keyboard mustn't push this layout around underneath.
         .ignoresSafeArea(.keyboard)
         .preferredColorScheme(.dark)
         .tint(Theme.mint)
         .animation(.smooth(duration: 0.45), value: hunt.phase)
-        .animation(.smooth, value: hunt.isChecking)
         .sensoryFeedback(.impact(weight: .medium), trigger: hunt.phase) { _, new in new == .hunting }
         .sensoryFeedback(.success, trigger: hunt.phase) { _, new in new == .results }
         .sensoryFeedback(.success, trigger: hunt.dropCount)

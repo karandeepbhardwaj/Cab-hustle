@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Light that runs around the edge of the screen while fares are being read.
 struct AuroraGlow: View {
+    /// Stays in the view tree while off, so turning it on is a plain fade that can't be dropped.
+    var isOn = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Time is measured from here: angles counted from 2001 are too big for the gradient's
     /// precision, and it collapses to one colour.
@@ -11,7 +13,7 @@ struct AuroraGlow: View {
         GeometryReader { proxy in
             // Phones with a Home indicator have rounded screens; the SE doesn't.
             let radius: CGFloat = proxy.safeAreaInsets.bottom > 0 ? 55 : 0
-            TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { context in
+            TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion || !isOn)) { context in
                 let time = reduceMotion ? 0 : context.date.timeIntervalSince(start)
                 ZStack {
                     ring(radius, width: 64, blur: 38, time: time * 0.6, opacity: 0.55)
@@ -24,6 +26,8 @@ struct AuroraGlow: View {
             }
             .ignoresSafeArea()
         }
+        .opacity(isOn ? 1 : 0)
+        .animation(.easeInOut(duration: 0.5), value: isOn)
         .blendMode(.plusLighter)
         .allowsHitTesting(false)
         .accessibilityHidden(true)

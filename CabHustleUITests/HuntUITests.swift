@@ -25,6 +25,22 @@ final class HuntUITests: XCTestCase {
         }
     }
 
+    /// Average gap between the strongest and weakest colour channel down the left edge, 0 to 1.
+    private func edgeColourfulness() -> Double {
+        guard let image = XCUIScreen.main.screenshot().image.cgImage,
+              let strip = image.cropping(to: CGRect(x: 2, y: image.height / 4, width: 4, height: image.height / 2)) else { return 0 }
+        let rows = 32
+        var pixels = [UInt8](repeating: 0, count: rows * 4)
+        let context = CGContext(data: &pixels, width: 1, height: rows, bitsPerComponent: 8, bytesPerRow: 4,
+                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+        context?.draw(strip, in: CGRect(x: 0, y: 0, width: 1, height: rows))
+        let gaps = (0..<rows).map { row -> Double in
+            let rgb = pixels[(row * 4)..<(row * 4 + 3)]
+            return Double(rgb.max()! - rgb.min()!) / 255
+        }
+        return gaps.reduce(0, +) / Double(rows)
+    }
+
     private func startHunt() {
         app.buttons.containing(.staticText, identifier: "Toronto Pearson Airport").firstMatch.tap()
         let compare = app.buttons["Compare fares"]
@@ -48,8 +64,11 @@ final class HuntUITests: XCTestCase {
         snap("1-plan")
         startHunt()
         XCTAssertTrue(app.staticTexts["Checking both"].waitForExistence(timeout: 5))
-        usleep(900_000)
+        // The glow is the only colourful thing at the edge: the map behind it is nearly grey.
+        var glow = edgeColourfulness()
+        for _ in 0..<8 where glow < 0.25 { glow = edgeColourfulness() }
         snap("3-hunting")
+        XCTAssertGreaterThan(glow, 0.25, "The aurora isn't showing")
 
         let headline = app.staticTexts["headline"]
         XCTAssertTrue(headline.waitForExistence(timeout: 40))
