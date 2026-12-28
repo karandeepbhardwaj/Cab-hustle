@@ -1,0 +1,11 @@
+Test Case '-[CabHustleUITests.HuntUITests testLiveMode]' passed (65.243 seconds).
+Test Case '-[CabHustleUITests.HuntUITests testLiveMode]' passed (30.662 seconds).
+Test Case '-[CabHustleUITests.HuntUITests testLiveMode]' passed (29.388 seconds).
+Test Case '-[CabHustleUITests.HuntUITests testLiveMode]' passed (27.909 seconds).
+Test Case '-[CabHustleUITests.HuntUITests testLiveMode]' passed (23.764 seconds).
+Test Case '-[CabHustleUITests.HuntUITests testLiveMode]' passed (27.316 seconds).
+Test Case '-[CabHustleUITests.HuntUITests testLiveMode]' passed (30.971 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 235.254 (235.274) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 235.254 (235.276) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 235.254 (235.283) seconds
+** TEST SUCCEEDED **
