@@ -35,7 +35,7 @@ jobs:
           xcrun simctl boot "$device" || true
           set -o pipefail; mkdir -p /tmp/shots
           TEST_RUNNER_SNAPSHOT_DIR=/tmp/shots xcodebuild test -project CabHustle.xcodeproj -scheme CabHustle \
-            -only-testing:${{ matrix.only }} -parallel-testing-enabled NO \
+            ${{ matrix.name == 'ui-live' && '-test-iterations 7 -run-tests-until-failure' || '' }} -only-testing:${{ matrix.only }} -parallel-testing-enabled NO \
             -destination "id=$device" CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/build.log
       - name: TEMP results
         if: always() && (matrix.name == 'unit' || matrix.name == 'ui-live')
