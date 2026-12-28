@@ -1,0 +1,60 @@
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME CabHustleUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.karandeepbhardwaj.cabhustle.uitests.xctrunner --macro-expansion TESTPRODUCTNAME CabHustleUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.karandeepbhardwaj.cabhustle.uitests --copy-value UIDeviceFamily /Users/runner/Library/Developer/Xcode/DerivedData/CabHustle-fyldkmnyiqzalbfihgwlwbuwlkvs/Build/Products/Debug-iphonesimulator/CabHustleUITests-Runner.app/PlugIns/CabHustleUITests.xctest/Info.plist --outdir /Users/runner/Library/Developer/Xcode/DerivedData/CabHustle-fyldkmnyiqzalbfihgwlwbuwlkvs/Build/Products/Debug-iphonesimulator/CabHustleUITests-Runner.app -- /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+    t =      nans Interface orientation changed to Portrait
+    t =     0.00s Start Test at 2026-12-28 06:14:43.481
+    t =     0.97s Set Up
+    t =     0.98s     Launch com.karandeepbhardwaj.cabhustle
+    t =     0.98s Open com.karandeepbhardwaj.cabhustle
+    t =    15.38s         Setting up automation session
+    t =    20.46s         Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    26.86s Waiting 20.0s for "Where to?" StaticText to exist
+    t =    27.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Where to?" StaticText`
+    t =    27.88s         Checking existence of `"Where to?" StaticText`
+    t =    30.06s Tap Button (First Match)
+    t =    30.07s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    30.36s     Find the Button (First Match)
+    t =    33.28s     Check for interrupting elements affecting "Toronto Pearson Airport, 6301 Silver Dart Dr, Mississauga, ON" Button
+    t =    33.83s     Synthesize event
+    t =    34.46s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    34.51s Find the "Compare fares" Button
+    t =    39.53s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    39.53s Added attachment named '2-trip'
+    t =    39.53s Tap "Compare fares" Button
+    t =    39.54s     Find the "Compare fares" Button
+    t =    39.62s     Check for interrupting elements affecting "Compare fares" Button
+    t =    39.72s     Synthesize event
+    t =    40.03s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    41.20s Waiting 40.0s for "headline" StaticText to exist
+    t =    42.49s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    42.73s         Checking existence of `"headline" StaticText`
+    t =    45.38s         Capturing element debug description
+    t =    46.21s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    46.22s         Checking existence of `"headline" StaticText`
+    t =    46.55s         Capturing element debug description
+    t =    47.25s         Checking existence of `"headline" StaticText`
+    t =    47.25s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    47.67s         Capturing element debug description
+    t =    48.40s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    48.42s         Checking existence of `"headline" StaticText`
+    t =    48.78s         Capturing element debug description
+    t =    49.21s         Checking existence of `"headline" StaticText`
+    t =    49.21s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    51.75s Find the "headline" StaticText
+    t =    52.66s Added attachment named '6-lyft-missing'
+    t =    52.67s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    52.67s Tap "fare-lyft" Button
+    t =    52.68s     Find the "fare-lyft" Button
+    t =    52.80s     Check for interrupting elements affecting "fare-lyft" Button
+    t =    52.99s     Synthesize event
+    t =    53.35s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    53.97s Waiting 10.0s for "Open Shortcuts" Button to exist
+    t =    55.04s         Checking existence of `"Open Shortcuts" Button`
+    t =    55.04s     Checking `Expect predicate `existsNoRetry == 1` for object "Open Shortcuts" Button`
+    t =    56.71s Added attachment named '7-lyft-setup'
+    t =    56.71s Tear Down
+** TEST SUCCEEDED **
+2026-12-28 06:13:55.335 appintentsmetadataprocessor[4625:19516] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+Ignoring --strip-bitcode because --sign was not passed
+Test Case '-[CabHustleUITests.HuntUITests testLyftSetup]' passed (58.262 seconds).
+Test Suite 'CabHustleUITests.xctest' passed at 2026-12-28 06:15:41.747.
+Test Suite 'HuntUITests' passed at 2026-12-28 06:15:41.745.
+Test Suite 'Selected tests' passed at 2026-12-28 06:15:41.747.
