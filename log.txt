@@ -1,0 +1,85 @@
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME CabHustleUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.karandeepbhardwaj.cabhustle.uitests.xctrunner --macro-expansion TESTPRODUCTNAME CabHustleUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.karandeepbhardwaj.cabhustle.uitests --copy-value UIDeviceFamily /Users/runner/Library/Developer/Xcode/DerivedData/CabHustle-fyldkmnyiqzalbfihgwlwbuwlkvs/Build/Products/Debug-iphonesimulator/CabHustleUITests-Runner.app/PlugIns/CabHustleUITests.xctest/Info.plist --outdir /Users/runner/Library/Developer/Xcode/DerivedData/CabHustle-fyldkmnyiqzalbfihgwlwbuwlkvs/Build/Products/Debug-iphonesimulator/CabHustleUITests-Runner.app -- /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+    t =      nans Interface orientation changed to Portrait
+    t =     0.00s Start Test at 2026-12-28 06:17:00.229
+    t =     1.12s Set Up
+    t =     1.13s     Launch com.karandeepbhardwaj.cabhustle
+    t =     1.13s Open com.karandeepbhardwaj.cabhustle
+    t =    17.44s         Setting up automation session
+    t =    19.46s         Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    26.11s Waiting 20.0s for "Where to?" StaticText to exist
+    t =    27.16s     Checking `Expect predicate `existsNoRetry == 1` for object "Where to?" StaticText`
+    t =    27.20s         Checking existence of `"Where to?" StaticText`
+    t =    30.68s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    30.68s Tap Button (First Match)
+    t =    30.69s     Find the Button (First Match)
+    t =    31.28s     Check for interrupting elements affecting "Toronto Pearson Airport, 6301 Silver Dart Dr, Mississauga, ON" Button
+    t =    31.48s     Synthesize event
+    t =    31.99s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    32.01s Find the "Compare fares" Button
+    t =    35.62s Added attachment named '2-trip'
+    t =    35.62s Tap "Compare fares" Button
+    t =    35.63s     Find the "Compare fares" Button
+    t =    35.63s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    35.80s     Check for interrupting elements affecting "Compare fares" Button
+    t =    35.88s     Synthesize event
+    t =    36.23s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    36.78s Waiting 40.0s for "headline" StaticText to exist
+    t =    37.90s         Checking existence of `"headline" StaticText`
+    t =    37.90s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    39.63s         Capturing element debug description
+    t =    39.83s         Checking existence of `"headline" StaticText`
+    t =    39.83s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    42.75s         Capturing element debug description
+    t =    42.84s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    42.85s         Checking existence of `"headline" StaticText`
+    t =    44.52s         Capturing element debug description
+    t =    44.83s         Checking existence of `"headline" StaticText`
+    t =    44.83s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    46.38s         Capturing element debug description
+    t =    46.79s         Checking existence of `"headline" StaticText`
+    t =    46.79s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    47.64s         Capturing element debug description
+    t =    47.83s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    47.84s         Checking existence of `"headline" StaticText`
+    t =    48.28s         Capturing element debug description
+    t =    48.80s         Checking existence of `"headline" StaticText`
+    t =    48.80s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    49.20s         Capturing element debug description
+    t =    49.79s         Checking existence of `"headline" StaticText`
+    t =    49.79s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    51.10s         Capturing element debug description
+    t =    51.84s         Checking existence of `"headline" StaticText`
+    t =    51.84s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    53.50s         Capturing element debug description
+    t =    53.81s         Checking existence of `"headline" StaticText`
+    t =    53.81s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    55.34s         Capturing element debug description
+    t =    55.79s         Checking existence of `"headline" StaticText`
+    t =    55.79s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    55.98s Find the "headline" StaticText
+    t =    56.05s     Find the "fare-uber" Button
+    t =    56.05s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    56.05s Tap "fare-uber" Button
+    t =    56.10s     Check for interrupting elements affecting "fare-uber" Button
+    t =    56.23s     Synthesize event
+    t =    56.56s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    57.25s Waiting 10.0s for "Uber" NavigationBar to exist
+    t =    58.29s         Checking existence of `"Uber" NavigationBar`
+    t =    58.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Uber" NavigationBar`
+    t =    58.56s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    58.56s Tap "Done" Button
+    t =    58.58s     Find the "Done" Button
+    t =    58.82s     Check for interrupting elements affecting "Done" Button
+    t =    58.91s     Synthesize event
+    t =    59.24s     Wait for com.karandeepbhardwaj.cabhustle to idle
+    t =    60.31s Waiting 10.0s for "headline" StaticText to exist
+    t =    61.37s         Checking existence of `"headline" StaticText`
+    t =    61.37s     Checking `Expect predicate `existsNoRetry == 1` for object "headline" StaticText`
+    t =    62.23s Tear Down
+** TEST SUCCEEDED **
+2026-12-28 06:16:08.490 appintentsmetadataprocessor[5067:20981] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+Ignoring --strip-bitcode because --sign was not passed
+Test Case '-[CabHustleUITests.HuntUITests testSignedOutUberOffersSignIn]' passed (65.513 seconds).
+Test Suite 'CabHustleUITests.xctest' passed at 2026-12-28 06:18:05.744.
+Test Suite 'HuntUITests' passed at 2026-12-28 06:18:05.743.
+Test Suite 'Selected tests' passed at 2026-12-28 06:18:05.744.
