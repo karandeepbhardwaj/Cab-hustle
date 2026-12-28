@@ -167,9 +167,9 @@ final class FareHunt {
                 if Task.isCancelled { return }
                 let before = duel.cheapest?.fare.cents
                 // Its own task, so tapping Stop lets a check that's under way finish.
-                let check = Task { await check(Provider.allCases) }
-                checkTask = check
-                await check.value
+                let recheck = Task { await check(Provider.allCases) }
+                checkTask = recheck
+                await recheck.value
                 if Task.isCancelled { return }
                 if let before, let after = duel.cheapest?.fare.cents, after < before { dropCount += 1 }
             }
