@@ -27,7 +27,7 @@ struct IntroView: View {
                 }
                 .padding(.top, 32)
 
-                Label("Your accounts and trips stay on this iPhone.", systemImage: "lock.fill")
+                Label("Cab Hustle has no server. Your Uber sign-in stays on this iPhone.", systemImage: "lock.fill")
                     .font(.footnote)
                     .foregroundStyle(.white.opacity(0.6))
                     .padding(.top, 14)

@@ -162,6 +162,7 @@ struct ResultsPanel: View {
                 }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white)
+                .fixedSize()
                 .padding(.horizontal, 14)
                 .frame(minHeight: 44)
                 .background(.white.opacity(0.1), in: .capsule)
@@ -191,7 +192,7 @@ struct ResultsPanel: View {
                     .font(.footnote)
                     .foregroundStyle(.white.opacity(0.65))
             } else {
-                Text("Fares move by the minute")
+                Text("Fares change fast")
                     .font(.footnote)
                     .foregroundStyle(.white.opacity(0.65))
             }
