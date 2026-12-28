@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 enum Provider: String, CaseIterable, Codable, Identifiable {
     case uber, lyft
@@ -6,9 +6,6 @@ enum Provider: String, CaseIterable, Codable, Identifiable {
     var id: String { rawValue }
     var name: String { self == .uber ? "Uber" : "Lyft" }
     var other: Provider { self == .uber ? .lyft : .uber }
-    var color: Color { self == .uber ? .white : Color(red: 1, green: 0.27, blue: 0.75) }
-    /// Text drawn on top of `color`.
-    var onColor: Color { .black }
 
     static let uberHome = URL(string: "https://m.uber.com/looking")!
 

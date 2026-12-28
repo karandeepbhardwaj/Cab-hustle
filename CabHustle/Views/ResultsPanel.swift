@@ -8,7 +8,6 @@ struct ResultsPanel: View {
 
     @State private var picked: Provider?
     @State private var screenshot: PhotosPickerItem?
-    @Environment(\.openURL) private var openURL
 
     private var duel: Duel { hunt.duel }
     private var selected: Quote? { picked.flatMap { duel[$0] } ?? duel.cheapest }
@@ -16,10 +15,13 @@ struct ResultsPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             header
-            if hunt.categories.count > 1 { categoryPicker }
+            if hunt.categories.count > 1 {
+                CategoryPicker(categories: hunt.categories, selection: $hunt.category) { hunt.duel($0).cheapest?.fare.cents }
+            }
             HStack(alignment: .top, spacing: 12) {
                 ForEach(Provider.allCases) { provider in
-                    FareCard(source: hunt.source(provider), quote: duel[provider],
+                    FareCard(provider: provider, quote: duel[provider], checkedAt: hunt.source(provider).checkedAt,
+                             isWorking: hunt.source(provider).status.isWorking, problem: problem(provider),
                              isWinner: duel.winner?.provider == provider,
                              isSelected: selected?.provider == provider && duel.uber != nil && duel.lyft != nil) {
                         if duel[provider] != nil {
@@ -110,36 +112,6 @@ struct ResultsPanel: View {
         }
     }
 
-    private var categoryPicker: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(hunt.categories) { category in
-                    let isOn = hunt.category == category
-                    Button {
-                        withAnimation(.snappy) { hunt.category = category }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text(category.title)
-                            if let cents = hunt.duel(category).cheapest?.fare.cents {
-                                Text(Fare.format(cents)).monospacedDigit().opacity(0.65)
-                            }
-                        }
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(isOn ? .black : .white)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 44)
-                        .background(isOn ? .white : .white.opacity(0.08), in: .capsule)
-                    }
-                    .buttonStyle(PressableStyle())
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
-                }
-            }
-            .padding(.horizontal, 20)
-        }
-        .scrollIndicators(.hidden)
-        .padding(.horizontal, -20)
-    }
-
     // MARK: Watching
 
     private var watchCard: some View {
@@ -195,6 +167,19 @@ struct ResultsPanel: View {
 
     // MARK: Actions
 
+    private func problem(_ provider: Provider) -> (title: String, action: String) {
+        switch hunt.source(provider).status {
+        case .needsSetup: ("One-time setup", "Set up")
+        case .needsSignIn: ("Signed out", "Sign in")
+        case .needsYou: ("Couldn't find a fare", "Open page")
+        case .unavailable: ("No rides right now", "Try again")
+        case .failed(let message): (message, "Try again")
+        case .ready: ("Didn't see this ride", provider == .uber ? "Open page" : "Check again")
+        case .idle: ("Not checked", "Check")
+        case .loading: ("Reading fares", "")
+        }
+    }
+
     private func recover(_ provider: Provider) {
         switch hunt.source(provider).status {
         case .needsSetup: sheet = .lyftSetup
@@ -207,36 +192,25 @@ struct ResultsPanel: View {
 
     private func book(_ provider: Provider, _ trip: Trip) {
         hunt.stopWatching()
-        openURL(provider.appURL(for: trip)) { opened in
-            if !opened { openURL(provider.fallbackURL(for: trip)) }
-        }
+        Task { await provider.openApp(for: trip) }
     }
 }
 
-private struct FareCard: View {
-    let source: any FareSource
+struct FareCard: View {
+    let provider: Provider
     let quote: Quote?
+    let checkedAt: Date?
+    var isWorking = false
+    /// Shown when there's no fare: what's going on, and what tapping does about it.
+    let problem: (title: String, action: String)
     let isWinner: Bool
     let isSelected: Bool
     let action: () -> Void
 
-    private var problem: (title: String, action: String) {
-        switch source.status {
-        case .needsSetup: ("One-time setup", "Set up")
-        case .needsSignIn: ("Signed out", "Sign in")
-        case .needsYou: ("Couldn't find a fare", "Open page")
-        case .unavailable: ("No rides right now", "Try again")
-        case .failed(let message): (message, "Try again")
-        case .ready: ("Didn't see this ride", source.provider == .uber ? "Open page" : "Check again")
-        case .idle: ("Not checked", "Check")
-        case .loading: ("Reading fares", "")
-        }
-    }
-
     /// Fares go stale quickly, so say so once one is a couple of minutes old.
     private var age: some View {
         TimelineView(.periodic(from: .now, by: 20)) { context in
-            if let checked = source.checkedAt, context.date.timeIntervalSince(checked) >= 120 {
+            if let checked = checkedAt, context.date.timeIntervalSince(checked) >= 120 {
                 Text("\(Int(context.date.timeIntervalSince(checked) / 60)) min old")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Theme.aurora[4])
@@ -248,8 +222,8 @@ private struct FareCard: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    ProviderBadge(provider: source.provider, size: 26)
-                    Text(source.provider.name).font(.headline).lineLimit(1)
+                    ProviderBadge(provider: provider, size: 26)
+                    Text(provider.name).font(.headline).lineLimit(1)
                     Spacer(minLength: 0)
                     if isWinner {
                         Text("Lower")
@@ -287,19 +261,19 @@ private struct FareCard: View {
             .multilineTextAlignment(.leading)
             .padding(14)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .card(highlight: isSelected ? source.provider.color : nil)
+            .card(highlight: isSelected ? provider.color : nil)
             .contentShape(.rect)
-            .opacity(source.status.isWorking ? 0.6 : 1)
+            .opacity(isWorking ? 0.6 : 1)
             .animation(.smooth, value: quote)
         }
         .buttonStyle(PressableStyle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier("fare-\(source.provider.rawValue)")
+        .accessibilityIdentifier("fare-\(provider.rawValue)")
     }
 }
 
-private struct PriceChart: View {
+struct PriceChart: View {
     let points: [PricePoint]
 
     private var range: ClosedRange<Double> {
@@ -334,5 +308,41 @@ private struct PriceChart: View {
         }
         .chartLegend(.hidden)
         .accessibilityLabel("Fares since your first check")
+    }
+}
+
+struct CategoryPicker: View {
+    let categories: [RideCategory]
+    @Binding var selection: RideCategory
+    let price: (RideCategory) -> Int?
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(categories) { category in
+                    let isOn = selection == category
+                    Button {
+                        withAnimation(.snappy) { selection = category }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text(category.title)
+                            if let cents = price(category) {
+                                Text(Fare.format(cents)).monospacedDigit().opacity(0.65)
+                            }
+                        }
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(isOn ? .black : .white)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 44)
+                        .background(isOn ? .white : .white.opacity(0.08), in: .capsule)
+                    }
+                    .buttonStyle(PressableStyle())
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, 20)
+        }
+        .scrollIndicators(.hidden)
+        .padding(.horizontal, -20)
     }
 }

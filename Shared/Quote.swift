@@ -1,6 +1,6 @@
 import Foundation
 
-struct Quote: Hashable, Identifiable {
+struct Quote: Hashable, Codable, Identifiable {
     let provider: Provider
     let category: RideCategory
     let rideName: String
@@ -10,8 +10,8 @@ struct Quote: Hashable, Identifiable {
     var id: String { "\(provider.rawValue)-\(category.rawValue)" }
 }
 
-struct PricePoint: Identifiable, Hashable {
-    let id = UUID()
+struct PricePoint: Identifiable, Hashable, Codable {
+    var id = UUID()
     let provider: Provider
     let category: RideCategory
     let cents: Int

@@ -12,6 +12,7 @@ struct PlanPanel: View {
     @Binding var pickup: Place?
     @Binding var destination: Place?
     @Binding var sheet: SourceSheet?
+    @Binding var mode: Mode
     let onStart: () -> Void
 
     @State private var editing: Field?
@@ -21,13 +22,25 @@ struct PlanPanel: View {
             HStack(alignment: .center) {
                 Text("Where to?").font(.display(.title))
                 Spacer()
-                accountsMenu
+                if mode == .auto { accountsMenu }
             }
+            .frame(minHeight: 44)
 
             tripCard
 
             if destination == nil, !recents.places.isEmpty {
                 recentList
+            }
+
+            VStack(alignment: .leading, spacing: 8) {
+                Picker("How to check", selection: $mode) {
+                    ForEach(Mode.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Text(mode.summary)
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.65))
+                    .contentTransition(.opacity)
             }
 
             Button("Compare fares", action: onStart)

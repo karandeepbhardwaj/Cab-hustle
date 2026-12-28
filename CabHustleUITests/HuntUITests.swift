@@ -8,9 +8,12 @@ final class HuntUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch(_ arguments: [String] = [], seenIntro: Bool = true, lyftReady: Bool = true) {
+    private func launch(_ arguments: [String] = [], seenIntro: Bool = true, lyftReady: Bool = true, fixedMode: String? = "auto") {
         app.launchArguments = ["-fixtures", "-hasSeenIntro", seenIntro ? "YES" : "NO",
-                               "-lyftShortcutReady", lyftReady ? "YES" : "NO"] + arguments
+                               "-lyftShortcutReady", lyftReady ? "YES" : "NO"]
+        // Launch arguments outrank saved settings, so leave this out to test the switch itself.
+        if let fixedMode { app.launchArguments += ["-mode", fixedMode] }
+        app.launchArguments += arguments
         app.launch()
     }
 
@@ -113,6 +116,31 @@ final class HuntUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Open Shortcuts"].waitForExistence(timeout: 10))
         sleep(1)
         snap("7-lyft-setup")
+    }
+
+    func testLiveMode() {
+        launch(fixedMode: nil)
+        XCTAssertTrue(app.staticTexts["Where to?"].waitForExistence(timeout: 20))
+        app.buttons.containing(.staticText, identifier: "Toronto Pearson Airport").firstMatch.tap()
+        app.buttons["Live"].tap()
+        XCTAssertTrue(app.staticTexts["Watches while you flip between apps"].waitForExistence(timeout: 5))
+        snap("9-live-plan")
+        app.buttons["Compare fares"].tap()
+        XCTAssertTrue(app.staticTexts["Go live"].waitForExistence(timeout: 5))
+        snap("10-live-start")
+        let headline = app.staticTexts["headline"]
+        func waitFor(_ text: String) {
+            expectation(for: NSPredicate(format: "label == %@", text), evaluatedWith: headline)
+            waitForExpectations(timeout: 60)
+        }
+        waitFor("Now check Lyft")
+        snap("11-live-one")
+        waitFor("Lyft saves you $3.92")
+        waitFor("Uber saves you $2.52")
+        sleep(1)
+        snap("12-live-verdict")
+        app.buttons["End live"].tap()
+        XCTAssertTrue(app.staticTexts["Where to?"].waitForExistence(timeout: 5))
     }
 
     func testSearchOpens() {

@@ -42,6 +42,16 @@ enum Fixtures {
 
     /// A drawing of a ride list, laid out like a phone screenshot, for the text reader to work on.
     @MainActor static func lyftScreen() -> CGImage {
+        rideScreen([("Lyft", "$48.72", "5 min"), ("Wait & Save", "$44.15", "14 min"),
+                    ("Extra Comfort", "$66.55", "7 min"), ("XL", "$74.90", "9 min")], button: "Select Lyft")
+    }
+
+    @MainActor static func uberScreen(standard: String = "$52.64") -> CGImage {
+        rideScreen([("UberX", standard, "3 min"), ("Wait & Save", "$47.90", "12 min"),
+                    ("Comfort", "$64.10", "5 min"), ("UberXL", "$78.35", "6 min")], button: "Choose UberX")
+    }
+
+    @MainActor private static func rideScreen(_ rows: [(String, String, String)], button: String) -> CGImage {
         let size = CGSize(width: 393, height: 852)
         return UIGraphicsImageRenderer(size: size).image { context in
             UIColor.white.setFill()
@@ -53,16 +63,14 @@ enum Fixtures {
             }
             draw("9:41", 40, 20)
             draw("20% off your next 2 rides", 24, 340, 15)
-            let rows = [("Lyft", "$48.72", "5 min"), ("Wait & Save", "$44.15", "14 min"),
-                        ("Extra Comfort", "$66.55", "7 min"), ("XL", "$74.90", "9 min")]
             for (index, row) in rows.enumerated() {
                 let y = 400 + CGFloat(index) * 84
                 draw(row.0, 96, y)
                 draw(row.2, 96, y + 24, 14, .darkGray)
                 draw(row.1, 310, y)
             }
-            draw("$55.10", 316, 424, 14, .gray) // The price before a promo.
-            draw("Select Lyft", 150, 770)
+            draw("$99.10", 316, 424, 14, .gray) // The price before a promo.
+            draw(button, 150, 770)
         }.cgImage!
     }
 

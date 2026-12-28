@@ -1,4 +1,5 @@
 import CoreGraphics
+import CoreVideo
 import Vision
 
 /// Reads fares off a screenshot of a ride app, entirely on the phone.
@@ -42,12 +43,21 @@ enum ScreenshotReader {
             .first
     }
 
-    static func recognize(_ image: CGImage) throws -> [Line] {
+    static func recognize(_ image: CGImage, level: VNRequestTextRecognitionLevel = .accurate) throws -> [Line] {
+        try recognize(with: VNImageRequestHandler(cgImage: image), level: level)
+    }
+
+    /// A frame from the screen recording. It's read in place, without a copy, to stay inside the recorder's memory limit.
+    static func recognize(_ frame: CVPixelBuffer, level: VNRequestTextRecognitionLevel) throws -> [Line] {
+        try recognize(with: VNImageRequestHandler(cvPixelBuffer: frame), level: level)
+    }
+
+    private static func recognize(with handler: VNImageRequestHandler, level: VNRequestTextRecognitionLevel) throws -> [Line] {
         let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
+        request.recognitionLevel = level
         request.usesLanguageCorrection = false
         request.recognitionLanguages = ["en-US", "fr-FR"]
-        try VNImageRequestHandler(cgImage: image).perform([request])
+        try handler.perform([request])
         return (request.results ?? []).compactMap { observation in
             guard let text = observation.topCandidates(1).first?.string else { return nil }
             let box = observation.boundingBox // Vision counts from the bottom.

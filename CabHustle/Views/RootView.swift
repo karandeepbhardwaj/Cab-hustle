@@ -2,6 +2,8 @@ import SwiftUI
 
 struct RootView: View {
     private let hunt = FareHunt.shared
+    private let live = LiveMode.shared
+    @AppStorage("mode") private var mode: Mode = .auto
     @State private var location = LocationService()
     @State private var recents = RecentPlaces()
 
@@ -26,7 +28,7 @@ struct RootView: View {
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
 
-            TripMap(pickup: pickup, destination: destination, bottomInset: panelHeight + homeInset)
+            TripMap(pickup: live.trip?.pickup ?? pickup, destination: live.trip?.destination ?? destination, bottomInset: panelHeight + homeInset)
                 .ignoresSafeArea()
                 .background(Theme.ink)
 
@@ -38,16 +40,18 @@ struct RootView: View {
 
             panel
 
-            AuroraGlow(isOn: hunt.isChecking)
+            AuroraGlow(isOn: hunt.isChecking || live.isRecording)
         }
         // Search runs in a sheet. Its keyboard mustn't push this layout around underneath.
         .ignoresSafeArea(.keyboard)
         .preferredColorScheme(.dark)
         .tint(Theme.mint)
         .animation(.smooth(duration: 0.45), value: hunt.phase)
+        .animation(.smooth(duration: 0.45), value: live.trip)
         .sensoryFeedback(.impact(weight: .medium), trigger: hunt.phase) { _, new in new == .hunting }
         .sensoryFeedback(.success, trigger: hunt.phase) { _, new in new == .results }
         .sensoryFeedback(.success, trigger: hunt.dropCount)
+        .sensoryFeedback(.impact(weight: .medium), trigger: live.isRecording) { _, new in new }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { hunt.lyft.appBecameActive() }
             if phase == .background { hunt.lyft.appLeft() }
@@ -64,19 +68,27 @@ struct RootView: View {
 
     private var panel: some View {
         Group {
-            switch hunt.phase {
-            case .planning:
-                PlanPanel(hunt: hunt, location: location, recents: recents,
-                          pickup: Binding(get: { pickup }, set: { chosenPickup = $0 }),
-                          destination: $destination, sheet: $sheet) {
-                    guard let pickup, let destination else { return }
-                    recents.add(destination)
-                    hunt.start(Trip(pickup: pickup, destination: destination))
+            if let trip = live.trip {
+                LivePanel(live: live, trip: trip)
+            } else {
+                switch hunt.phase {
+                case .planning:
+                    PlanPanel(hunt: hunt, location: location, recents: recents,
+                              pickup: Binding(get: { pickup }, set: { chosenPickup = $0 }),
+                              destination: $destination, sheet: $sheet, mode: $mode) {
+                        guard let pickup, let destination else { return }
+                        recents.add(destination)
+                        let trip = Trip(pickup: pickup, destination: destination)
+                        switch mode {
+                        case .auto: hunt.start(trip)
+                        case .live: live.start(trip)
+                        }
+                    }
+                case .hunting:
+                    HuntingPanel(hunt: hunt)
+                case .results:
+                    ResultsPanel(hunt: hunt, sheet: $sheet)
                 }
-            case .hunting:
-                HuntingPanel(hunt: hunt)
-            case .results:
-                ResultsPanel(hunt: hunt, sheet: $sheet)
             }
         }
         .transition(.opacity)
