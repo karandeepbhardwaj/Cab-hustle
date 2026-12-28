@@ -44,8 +44,7 @@ enum ScreenshotReader {
         var etas: [Int: Int] = [:]
         for line in lines {
             guard let index = row(near: line) else { continue }
-            if let match = line.text.firstMatch(of: price), !isPromotion(line.text) {
-                let found = String(match.0)
+            if let found = priceText(in: line.text), !isPromotion(line.text) {
                 // A promo shows the old price next to the new one, and you pay the lower.
                 if let fare = Fare(parsing: found),
                    fare.cents < prices[index].flatMap(Fare.init(parsing:))?.cents ?? .max {
@@ -63,6 +62,15 @@ enum ScreenshotReader {
 
     private static var price: Regex<Substring> {
         /(?:CA|C)?\s?\$\s?\d{1,4}(?:[.,]\d{2})?|\d{1,4}[.,]\d{2}\s?\$/
+    }
+
+    private static func priceText(in text: String) -> String? {
+        if let match = text.firstMatch(of: price) {
+            return match.0.trimmingCharacters(in: .whitespaces)
+        }
+        // Text recognition sometimes reads "$" as "S" or drops it. Only trust a lone two-digit fare then:
+        // with three digits, the first could be a misread dollar sign.
+        return text.wholeMatch(of: /\s*[Ss]?\s?(\d{2}[.,]\d{2})\s*/).map { "$\($0.1)" }
     }
 
     private static func isPromotion(_ text: String) -> Bool {

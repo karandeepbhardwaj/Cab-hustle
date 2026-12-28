@@ -34,6 +34,7 @@ jobs:
           names = [d for r, ds in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in ds if 'iPhone' in d['name'] and 'Pro' in d['name'] and 'Max' not in d['name']]
           print(names[-1]['udid'])")
           xcrun simctl boot "$device" || true
+          (sleep 60; while sleep 20; do sample CabHustle 2 -file /tmp/sample.txt >/dev/null 2>&1 && cp /tmp/sample.txt "/tmp/shots/sample-$(date +%H%M%S).txt"; done) &
           TEST_RUNNER_SNAPSHOT_DIR=/tmp/shots xcodebuild test -project CabHustle.xcodeproj -scheme CabHustle \
             -only-testing:${{ matrix.only }} -parallel-testing-enabled NO \
             -destination "id=$device" CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/build.log
@@ -41,7 +42,7 @@ jobs:
         if: always()
         run: |
           mkdir /tmp/out && cd /tmp/out && git init -q -b ci-results-${{ matrix.name }}
-          cp /tmp/shots/*.png . || true
+          cp /tmp/shots/* . || true
           grep -E "error:|warning:|✘|✔|passed|failed|Failing|BUILD|TEST" /tmp/build.log | grep -v "not stripping" | sort -u | tail -400 > log.txt || true
           echo "$GITHUB_SHA" > sha.txt
           git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "CI results"

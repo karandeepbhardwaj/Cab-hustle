@@ -36,6 +36,8 @@ struct RootView: View {
                 AuroraGlow().transition(.opacity.animation(.easeInOut(duration: 0.7)))
             }
         }
+        // Search runs in a sheet. Its keyboard mustn't push this layout around underneath.
+        .ignoresSafeArea(.keyboard)
         .preferredColorScheme(.dark)
         .tint(Theme.mint)
         .animation(.smooth(duration: 0.45), value: hunt.phase)
@@ -89,6 +91,6 @@ struct RootView: View {
                 }
                 .ignoresSafeArea(edges: .bottom)
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.bottom } action: { panelHeight = $0 }
+        .onGeometryChange(for: CGFloat.self) { ($0.size.height + $0.safeAreaInsets.bottom).rounded() } action: { panelHeight = $0 }
     }
 }

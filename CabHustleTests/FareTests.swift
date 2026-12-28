@@ -142,10 +142,20 @@ struct ScreenshotTests {
         ])
     }
 
+    @Test func copesWithAMisreadDollarSign() {
+        let rides = ScreenshotReader.rides(in: [
+            line("Lyft", x: 0.2, y: 0.50), line("S18.42", x: 0.8, y: 0.50),
+            line("XL", x: 0.2, y: 0.60), line("531.10", x: 0.8, y: 0.60),
+        ])
+        #expect(rides == [.init(name: "Lyft", price: "$18.42", eta: nil)])
+    }
+
     @Test func readsARenderedScreen() async throws {
-        let quotes = try await ScreenshotReader.quotes(in: await Fixtures.lyftScreen(), from: .lyft)
+        let screen = await Fixtures.lyftScreen()
+        let seen = try ScreenshotReader.recognize(screen).map(\.text).joined(separator: " | ")
+        let quotes = try await ScreenshotReader.quotes(in: screen, from: .lyft)
         #expect(Dictionary(uniqueKeysWithValues: quotes.map { ($0.category, $0.fare.cents) })
-            == [.standard: 4872, .saver: 4415, .comfort: 6655, .xl: 7490])
+            == [.standard: 4872, .saver: 4415, .comfort: 6655, .xl: 7490], "Saw: \(seen)")
         #expect(quotes.first?.etaMinutes == 5)
     }
 }

@@ -1,24 +1,40 @@
 # Cab Hustle
 
-Checks Uber and Lyft at the same time and shows you the cheaper ride. Built for Toronto and Montréal.
+Checks Uber and Lyft for the same trip and shows you the cheaper ride. Built for Toronto and Montréal.
 
-1. Pick where you're going.
-2. The edges of the screen glow while both fares are read.
-3. You see like-for-like fares, with UberX against a standard Lyft and XL against XL.
-4. Tap **Watch prices** to re-check every 45 seconds for up to 10 minutes and see which way fares are moving.
-5. Tap **Book** to open that app with the trip filled in.
+1. Pick where you're going and tap **Compare fares**.
+2. The edges of the screen glow while Uber's fares are read in the background.
+3. Lyft opens for a few seconds, its fares are read off the screen, and you're brought back.
+4. You see like-for-like fares, with UberX against a standard Lyft and XL against XL.
+5. Tap **Watch Uber** to re-check Uber every 45 seconds for up to 10 minutes.
+6. Tap **Book** to open that app with the trip filled in.
 
 ## How it works
 
-iOS doesn't let one app read or control another, or draw over it. Instead, Cab Hustle keeps Uber's and Lyft's
-own web pages open behind its interface, signed in as you, and reads the fares they show.
-[`FareExtractor.js`](CabHustle/Resources/FareExtractor.js) finds prices by how they look, not by class names,
-so small site redesigns shouldn't break it. If a fare can't be found, you can open the page and see why.
+iOS doesn't let one app read or control another, or draw over it, so each side is read in the way iOS allows:
 
-There's no server and no analytics. Sign-ins live in the app's web storage on your phone.
+- **Uber** still offers rides on the web. Its page stays open behind the interface, signed in as you, and
+  [`FareExtractor.js`](CabHustle/Resources/FareExtractor.js) finds prices by how they look, not by class names.
+- **Lyft** closed its ride website, so its fares only exist in its app. A Shortcut opens Lyft, takes a screenshot and passes it
+  back, and [`ScreenshotReader.swift`](CabHustle/Services/ScreenshotReader.swift) reads it on the phone.
+  You can also pick a screenshot yourself.
+
+There's no server and no analytics. Your Uber sign-in lives in the app's web storage on your phone.
 
 **Uber's and Lyft's terms restrict automated access.** This is a personal tool. Use it on your own account, at your own risk,
 and expect App Store review to object to a public release.
+
+## Set up Lyft once
+
+Make a shortcut named exactly **Cab Hustle** with these actions, in order:
+
+1. **Get Trip Link** (from Cab Hustle)
+2. **Open URLs**, using the trip link
+3. **Wait** 6 seconds. Use longer if Lyft is slow to show fares.
+4. **Take Screenshot**
+5. **Read Fares** (from Cab Hustle), using the screenshot
+
+Choose Always Allow when iOS asks for permission the first time.
 
 ## Run it from Xcode
 
