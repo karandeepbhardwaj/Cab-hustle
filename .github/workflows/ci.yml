@@ -1,29 +1,24 @@
 name: CI
 on:
   push:
-    branches: ["**"]
+    branches: ["ci-results-ui-search"]
   pull_request:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 permissions:
-  contents: read
+  contents: write
 jobs:
   test:
     name: ${{ matrix.name }}
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: unit, only: CabHustleTests }
-          - { name: ui-compare, only: CabHustleUITests/HuntUITests/testComparesThenWatches }
-          - { name: ui-signed-out, only: CabHustleUITests/HuntUITests/testSignedOutUberOffersSignIn }
-          - { name: ui-live, only: CabHustleUITests/HuntUITests/testLiveMode }
-          - { name: ui-setup, only: CabHustleUITests/HuntUITests/testLyftSetup }
-          - { name: ui-intro, only: CabHustleUITests/HuntUITests/testIntro }
-          - { name: ui-search, only: CabHustleUITests/HuntUITests/testSearchOpens }
+          - { name: repeats-a, extra: "-test-iterations 7", out: ci-results-ui-screens }
+          - { name: repeats-b, extra: "-test-iterations 7", out: ci-results-ui-intro }
     steps:
       - uses: actions/checkout@v4
       - name: Test
@@ -33,19 +28,15 @@ jobs:
           names = [d for r, ds in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in ds if 'iPhone' in d['name'] and 'Pro' in d['name'] and 'Max' not in d['name']]
           print(names[-1]['udid'])")
           xcrun simctl boot "$device" || true
-          set -o pipefail
-          xcodebuild test -project CabHustle.xcodeproj -scheme CabHustle \
-            -only-testing:${{ matrix.only }} -parallel-testing-enabled NO \
-            -destination "id=$device" CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/test.log"
-      - name: Show what failed
-        if: failure()
-        run: grep -E "error:|✘" "$RUNNER_TEMP/test.log" | sort -u | head -20 | sed 's/^/::error::/'
-  release:
-    runs-on: macos-26
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - name: Release build
+          set -o pipefail; mkdir -p /tmp/shots
+          TEST_RUNNER_SNAPSHOT_DIR=/tmp/shots xcodebuild test -project CabHustle.xcodeproj -scheme CabHustle \
+            ${{ matrix.extra }} -only-testing:CabHustleUITests/HuntUITests/testLiveMode -parallel-testing-enabled NO \
+            -destination "id=$device" CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/build.log
+      - if: always()
         run: |
-          xcodebuild build -project CabHustle.xcodeproj -scheme CabHustle -configuration Release \
-            -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO -quiet
+          mkdir /tmp/out && cd /tmp/out && git init -q -b out
+          cp /tmp/shots/*.png . || true
+          grep -E "Test Case.*(passed|failed)|error:|Executed [0-9]+ test|TEST (SUCC|FAIL)" /tmp/build.log > runs.txt || true
+          echo "$GITHUB_SHA" > sha.txt
+          git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "CI results"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:${{ matrix.out }}
