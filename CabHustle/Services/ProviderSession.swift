@@ -7,6 +7,7 @@ enum SessionStatus: Equatable {
     case loading
     case ready
     case needsSignIn
+    case needsSetup
     case needsYou
     case unavailable
     case failed(String)
@@ -14,14 +15,26 @@ enum SessionStatus: Equatable {
     var isWorking: Bool { self == .loading }
 }
 
-/// One provider's web page, signed in as you, kept alive behind the interface.
+/// Somewhere fares come from: Uber's web page, or a screenshot of Lyft's app.
+@MainActor
+protocol FareSource: AnyObject, Observable {
+    var provider: Provider { get }
+    var status: SessionStatus { get }
+    var quotes: [Quote] { get }
+    var checkedAt: Date? { get }
+    func fetch(_ trip: Trip) async
+    func reset()
+}
+
+/// A provider's web page, signed in as you, kept alive behind the interface.
 @MainActor @Observable
-final class ProviderSession: NSObject {
+final class ProviderSession: NSObject, FareSource {
     enum Account: String { case unknown, connected, signedOut }
 
     let provider: Provider
     private(set) var status: SessionStatus = .idle
     private(set) var quotes: [Quote] = []
+    private(set) var checkedAt: Date?
     private(set) var account: Account {
         didSet { UserDefaults.standard.set(account.rawValue, forKey: accountKey) }
     }
@@ -62,18 +75,19 @@ final class ProviderSession: NSObject {
     // MARK: Reading fares
 
     /// Loads the trip and waits until fares appear, or until we know why they won't.
-    func fetch(_ trip: Trip, timeout: Duration = .seconds(35)) async {
+    func fetch(_ trip: Trip) async {
         fetchID += 1
         let id = fetchID
         status = .loading
-        load(provider.webURL(for: trip))
-        await readUntilSettled(timeout: timeout)
+        load(Provider.uberWebURL(for: trip))
+        await readUntilSettled(timeout: .seconds(35))
         // A newer fetch owns the state now.
         guard id == fetchID else { return }
         if Task.isCancelled {
             status = quotes.isEmpty ? .idle : .ready
         } else if status != .ready {
             quotes = [] // Never leave an old fare up as if it were current.
+            checkedAt = nil
         }
     }
 
@@ -142,11 +156,13 @@ final class ProviderSession: NSObject {
     private func accept(_ reading: PageReading) {
         quotes = reading.quotes(from: provider)
         account = .connected
+        checkedAt = .now
         status = .ready
     }
 
     func reset() {
         quotes = []
+        checkedAt = nil
         status = .idle
     }
 
@@ -157,7 +173,7 @@ final class ProviderSession: NSObject {
         loadError = nil
         #if DEBUG
         if Fixtures.isActive {
-            webView.loadHTMLString(Fixtures.page(for: provider), baseURL: provider.homeURL)
+            webView.loadHTMLString(Fixtures.uberPage(), baseURL: Provider.uberHome)
             return
         }
         #endif
@@ -165,7 +181,7 @@ final class ProviderSession: NSObject {
     }
 
     func openHomeIfNeeded() {
-        if webView.url == nil { load(provider.homeURL) }
+        if webView.url == nil { load(Provider.uberHome) }
     }
 
     func signOut() async {
@@ -176,7 +192,7 @@ final class ProviderSession: NSObject {
         await store.removeData(ofTypes: types, for: records)
         reset()
         account = .signedOut
-        load(provider.homeURL)
+        load(Provider.uberHome)
     }
 
     func returnToStage() {

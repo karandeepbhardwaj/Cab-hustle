@@ -1,13 +1,14 @@
 import SwiftUI
 
 struct RootView: View {
-    @State private var hunt = FareHunt()
+    private let hunt = FareHunt.shared
     @State private var location = LocationService()
     @State private var recents = RecentPlaces()
 
     @State private var chosenPickup: Place?
     @State private var destination: Place?
-    @State private var openPage: Provider?
+    @State private var sheet: SourceSheet?
+    @Environment(\.scenePhase) private var scenePhase
     @State private var panelHeight: CGFloat = 380
     @AppStorage("hasSeenIntro") private var hasSeenIntro = false
 
@@ -15,7 +16,7 @@ struct RootView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            WebStage(sessions: Provider.allCases.map(hunt.session))
+            WebStage(session: hunt.uber)
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
 
@@ -42,10 +43,11 @@ struct RootView: View {
         .sensoryFeedback(.impact(weight: .medium), trigger: hunt.phase) { _, new in new == .hunting }
         .sensoryFeedback(.success, trigger: hunt.phase) { _, new in new == .results }
         .sensoryFeedback(.success, trigger: hunt.dropCount)
-        .sheet(item: $openPage) { provider in
-            ProviderPageSheet(session: hunt.session(provider))
-                .onDisappear { hunt.pageClosed(provider) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { hunt.lyft.appBecameActive() }
+            if phase == .background { hunt.lyft.appLeft() }
         }
+        .sheet(item: $sheet) { SourceSheetView(sheet: $0, hunt: hunt) }
         .fullScreenCover(isPresented: Binding(get: { !hasSeenIntro }, set: { hasSeenIntro = !$0 })) {
             IntroView(hunt: hunt) {
                 hasSeenIntro = true
@@ -61,7 +63,7 @@ struct RootView: View {
             case .planning:
                 PlanPanel(hunt: hunt, location: location, recents: recents,
                           pickup: Binding(get: { pickup }, set: { chosenPickup = $0 }),
-                          destination: $destination, openPage: $openPage) {
+                          destination: $destination, sheet: $sheet) {
                     guard let pickup, let destination else { return }
                     recents.add(destination)
                     hunt.start(Trip(pickup: pickup, destination: destination))
@@ -69,7 +71,7 @@ struct RootView: View {
             case .hunting:
                 HuntingPanel(hunt: hunt)
             case .results:
-                ResultsPanel(hunt: hunt, openPage: $openPage)
+                ResultsPanel(hunt: hunt, sheet: $sheet)
             }
         }
         .transition(.opacity)

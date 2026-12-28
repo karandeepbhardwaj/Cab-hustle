@@ -3,7 +3,7 @@ import SwiftUI
 struct IntroView: View {
     let hunt: FareHunt
     let onDone: () -> Void
-    @State private var openPage: Provider?
+    @State private var sheet: SourceSheet?
 
     var body: some View {
         ZStack {
@@ -14,19 +14,20 @@ struct IntroView: View {
                 Text("Two apps.\nOne price check.")
                     .font(.display(.largeTitle))
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Sign in to Uber and Lyft once. After that, Cab Hustle checks both at the same time and shows you the cheaper ride.")
+                Text("Set up Uber and Lyft once. After that, Cab Hustle checks both for you and shows you the cheaper ride.")
                     .font(.body)
                     .foregroundStyle(.white.opacity(0.72))
                     .padding(.top, 14)
 
                 VStack(spacing: 10) {
-                    ForEach(Provider.allCases) { provider in
-                        AccountRow(session: hunt.session(provider)) { openPage = provider }
-                    }
+                    AccountRow(provider: .uber, isReady: hunt.uber.account == .connected,
+                               readyLabel: "Connected", label: "Sign in") { sheet = .uberPage }
+                    AccountRow(provider: .lyft, isReady: hunt.lyft.isSetUp,
+                               readyLabel: "Ready", label: "Set up") { sheet = .lyftSetup }
                 }
                 .padding(.top, 32)
 
-                Label("You sign in on their own pages. Your accounts stay on this iPhone.", systemImage: "lock.fill")
+                Label("Your accounts and trips stay on this iPhone.", systemImage: "lock.fill")
                     .font(.footnote)
                     .foregroundStyle(.white.opacity(0.6))
                     .padding(.top, 14)
@@ -40,10 +41,7 @@ struct IntroView: View {
             .frame(maxWidth: 560)
         }
         .preferredColorScheme(.dark)
-        .sheet(item: $openPage) { provider in
-            ProviderPageSheet(session: hunt.session(provider))
-                .onDisappear { hunt.pageClosed(provider) }
-        }
+        .sheet(item: $sheet) { SourceSheetView(sheet: $0, hunt: hunt) }
     }
 }
 
@@ -62,20 +60,23 @@ struct ProviderBadge: View {
 }
 
 struct AccountRow: View {
-    let session: ProviderSession
+    let provider: Provider
+    let isReady: Bool
+    let readyLabel: String
+    let label: String
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                ProviderBadge(provider: session.provider)
-                Text(session.provider.name).font(.headline)
+                ProviderBadge(provider: provider)
+                Text(provider.name).font(.headline)
                 Spacer()
-                if session.account == .connected {
-                    Label("Connected", systemImage: "checkmark.circle.fill")
+                if isReady {
+                    Label(readyLabel, systemImage: "checkmark.circle.fill")
                         .foregroundStyle(Theme.mint)
                 } else {
-                    Text("Sign in").foregroundStyle(.white.opacity(0.75))
+                    Text(label).foregroundStyle(.white.opacity(0.75))
                     Image(systemName: "chevron.right").foregroundStyle(.white.opacity(0.4))
                 }
             }

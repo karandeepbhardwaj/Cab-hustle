@@ -10,29 +10,23 @@ enum Provider: String, CaseIterable, Codable, Identifiable {
     /// Text drawn on top of `color`.
     var onColor: Color { .black }
 
-    var homeURL: URL {
-        URL(string: self == .uber ? "https://m.uber.com/looking" : "https://ride.lyft.com/")!
-    }
+    static let uberHome = URL(string: "https://m.uber.com/looking")!
 
-    /// The provider's own web page with the trip filled in. This is what we read fares from.
-    func webURL(for trip: Trip) -> URL {
-        switch self {
-        case .uber:
-            // developer.uber.com/docs/rides/deep-linking-standard
-            Self.url("https://m.uber.com/looking", [
-                ("pickup", Self.uberLocation(trip.pickup)),
-                ("drop[0]", Self.uberLocation(trip.destination)),
-            ])
-        case .lyft:
-            // Same parameters as Lyft's own iOS SDK (LyftDeepLink.swift).
-            Self.url("https://ride.lyft.com/u", lyftItems(trip))
-        }
+    /// Uber's own web page with the trip filled in, which is where we read its fares.
+    /// There's no Lyft version: Lyft stopped offering rides on the web.
+    static func uberWebURL(for trip: Trip) -> URL {
+        // developer.uber.com/docs/rides/deep-linking-standard
+        url("https://m.uber.com/looking", [
+            ("pickup", uberLocation(trip.pickup)),
+            ("drop[0]", uberLocation(trip.destination)),
+        ])
     }
 
     /// Opens the installed app with the trip filled in.
     func appURL(for trip: Trip) -> URL {
         switch self {
         case .uber: Self.url("uber://", uberItems(trip))
+        // Same parameters as Lyft's own iOS SDK (LyftDeepLink.swift).
         case .lyft: Self.url("lyft://ridetype", lyftItems(trip))
         }
     }
@@ -41,7 +35,7 @@ enum Provider: String, CaseIterable, Codable, Identifiable {
     func fallbackURL(for trip: Trip) -> URL {
         switch self {
         case .uber: Self.url("https://m.uber.com/ul/", uberItems(trip))
-        case .lyft: webURL(for: trip)
+        case .lyft: URL(string: "https://apps.apple.com/app/id529379082")!
         }
     }
 

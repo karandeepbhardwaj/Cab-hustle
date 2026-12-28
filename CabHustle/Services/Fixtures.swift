@@ -1,5 +1,5 @@
 #if DEBUG
-import Foundation
+import UIKit
 
 /// Stand-in pages and places for tests and screenshots. Launch with `-fixtures`.
 /// Compiled out of release builds, so TestFlight only ever shows real fares.
@@ -18,14 +18,11 @@ enum Fixtures {
               latitude: 43.6465, longitude: -79.4637),
     ]
 
-    @MainActor private static var loads: [Provider: Int] = [:]
+    @MainActor private static var loads = 0
 
-    @MainActor static func page(for provider: Provider) -> String {
-        let load = loads[provider, default: 0]
-        loads[provider] = load + 1
-        if provider == .lyft, isSignedOut { return signInPage }
-        let shift = [0, -110, 85, -240][load % 4] * (provider == .uber ? 1 : -1)
-        return provider == .uber ? uber(shift: shift) : lyft(shift: shift)
+    @MainActor static func uberPage() -> String {
+        defer { loads += 1 }
+        return isSignedOut ? signInPage : uber(shift: [0, -110, 85, -480][loads % 4])
     }
 
     static let signInPage = "<h1>What's your number?</h1><input type='tel'><button>Next</button>"
@@ -43,16 +40,30 @@ enum Fixtures {
         """
     }
 
-    static func lyft(shift: Int = 0) -> String {
-        """
-        <div id="list"></div>
-        <script>setTimeout(() => { document.getElementById("list").innerHTML = `
-          <div role="button"><h3>Lyft</h3><span>5 min</span>
-            <div><span>$</span><span>\((4872 + shift) / 100)</span><span>.\(String(format: "%02d", (4872 + shift) % 100))</span></div></div>
-          <div role="button"><h3>Extra Comfort</h3><span>7 min</span><div>\(price(6655 + shift))</div></div>
-          <div role="button"><h3>XL</h3><span>9 min</span><div>\(price(7490 + shift))</div></div>
-          <div role="button"><h3>Wait &amp; Save</h3><span>14 min</span><div>\(price(4415 + shift))</div></div>`; }, 2600);</script>
-        """
+    /// A drawing of a ride list, laid out like a phone screenshot, for the text reader to work on.
+    @MainActor static func lyftScreen() -> CGImage {
+        let size = CGSize(width: 393, height: 852)
+        return UIGraphicsImageRenderer(size: size).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            func draw(_ text: String, _ x: CGFloat, _ y: CGFloat, _ points: CGFloat = 17, _ color: UIColor = .black) {
+                (text as NSString).draw(at: CGPoint(x: x, y: y), withAttributes: [
+                    .font: UIFont.systemFont(ofSize: points, weight: .semibold), .foregroundColor: color,
+                ])
+            }
+            draw("9:41", 40, 20)
+            draw("20% off your next 2 rides", 24, 340, 15)
+            let rows = [("Lyft", "$48.72", "5 min"), ("Wait & Save", "$44.15", "14 min"),
+                        ("Extra Comfort", "$66.55", "7 min"), ("XL", "$74.90", "9 min")]
+            for (index, row) in rows.enumerated() {
+                let y = 400 + CGFloat(index) * 84
+                draw(row.0, 96, y)
+                draw(row.2, 96, y + 24, 14, .darkGray)
+                draw(row.1, 310, y)
+            }
+            draw("$55.10", 316, 424, 14, .gray) // The price before a promo.
+            draw("Select Lyft", 150, 770)
+        }.cgImage!
     }
 
     private static func price(_ cents: Int) -> String { "CA" + Fare.format(cents) }

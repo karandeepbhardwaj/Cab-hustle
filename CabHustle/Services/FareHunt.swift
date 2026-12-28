@@ -1,9 +1,11 @@
 import Observation
 import SwiftUI
 
-/// Runs both providers at once, keeps the price history and re-checks while you watch.
+/// Checks Uber, then hops over to Lyft, and keeps the price history while you watch.
 @MainActor @Observable
 final class FareHunt {
+    static let shared = FareHunt()
+
     enum Phase { case planning, hunting, results }
 
     static let watchInterval: Int = {
@@ -21,19 +23,16 @@ final class FareHunt {
     private(set) var isChecking = false
     private(set) var isWatching = false
     private(set) var nextCheck: Date?
-    /// Goes up each time the best fare drops while watching.
+    /// Goes up each time Uber's fare drops while watching.
     private(set) var dropCount = 0
     var category: RideCategory = .standard
 
-    let sessions: [Provider: ProviderSession]
+    let uber = ProviderSession(provider: .uber)
+    let lyft = AppHop(provider: .lyft)
     @ObservationIgnored private var checkTask: Task<Void, Never>?
     @ObservationIgnored private var watchTask: Task<Void, Never>?
 
-    init() {
-        sessions = Dictionary(uniqueKeysWithValues: Provider.allCases.map { ($0, ProviderSession(provider: $0)) })
-    }
-
-    func session(_ provider: Provider) -> ProviderSession { sessions[provider]! }
+    func source(_ provider: Provider) -> any FareSource { provider == .uber ? uber : lyft }
 
     // MARK: Results
 
@@ -47,7 +46,7 @@ final class FareHunt {
 
     func duel(_ category: RideCategory) -> Duel {
         func quote(_ provider: Provider) -> Quote? {
-            session(provider).quotes.first { $0.category == category }
+            source(provider).quotes.first { $0.category == category }
         }
         return Duel(category: category, uber: quote(.uber), lyft: quote(.lyft))
     }
@@ -73,12 +72,12 @@ final class FareHunt {
         history = []
         lastChecked = nil
         category = .standard
-        sessions.values.forEach { $0.reset() }
+        Provider.allCases.forEach { source($0).reset() }
         phase = .hunting
         checkTask = Task {
             await check(Provider.allCases)
             guard !Task.isCancelled else { return }
-            if !categories.contains(category), let first = categories.first { category = first }
+            settleCategory()
             phase = .results
         }
     }
@@ -89,25 +88,39 @@ final class FareHunt {
     }
 
     func retry(_ provider: Provider) {
-        guard phase == .results, !session(provider).status.isWorking else { return }
+        guard phase == .results, !isChecking else { return }
         checkTask = Task {
             await check([provider])
-            if !Task.isCancelled, !categories.contains(category), let first = categories.first { category = first }
+            if !Task.isCancelled { settleCategory() }
         }
     }
 
-    /// After you've had the page open: keep the fares if they're showing, otherwise load the trip again.
-    func pageClosed(_ provider: Provider) {
+    /// After you've had Uber's page open: keep the fares if they're showing, otherwise load the trip again.
+    func pageClosed() {
         Task {
-            let foundFares = await session(provider).readNow()
+            let foundFares = await uber.readNow()
             guard phase == .results else { return }
             if foundFares {
-                record([provider])
-                if !categories.contains(category), let first = categories.first { category = first }
-            } else if session(provider).status != .ready {
-                retry(provider)
+                record([.uber])
+                settleCategory()
+            } else if uber.status != .ready {
+                retry(.uber)
             }
         }
+    }
+
+    /// A Lyft screenshot, either from the Shortcut or one you picked.
+    func receiveScreenshot(_ image: CGImage) async {
+        await lyft.receive(image)
+        // While a check is running, it records the result itself.
+        if !isChecking {
+            record([.lyft])
+            settleCategory()
+        }
+    }
+
+    private func settleCategory() {
+        if !categories.contains(category), let first = categories.first { category = first }
     }
 
     func cancel() {
@@ -115,7 +128,7 @@ final class FareHunt {
         checkTask?.cancel()
         checkTask = nil
         isChecking = false
-        sessions.values.forEach { $0.webView.stopLoading() }
+        uber.webView.stopLoading()
     }
 
     func finish() {
@@ -127,11 +140,10 @@ final class FareHunt {
     private func check(_ providers: [Provider]) async {
         guard let trip else { return }
         isChecking = true
-        await withTaskGroup(of: Void.self) { group in
-            for provider in providers {
-                let session = session(provider)
-                group.addTask { await session.fetch(trip) }
-            }
+        // In order: iOS pauses Uber's page once we leave for Lyft.
+        for provider in providers {
+            await source(provider).fetch(trip)
+            if Task.isCancelled { return }
         }
         guard !Task.isCancelled else { return }
         record(providers)
@@ -140,8 +152,8 @@ final class FareHunt {
 
     private func record(_ providers: [Provider]) {
         let now = Date.now
-        for provider in providers where session(provider).status == .ready {
-            for quote in session(provider).quotes {
+        for provider in providers where source(provider).status == .ready {
+            for quote in source(provider).quotes {
                 history.append(PricePoint(provider: provider, category: quote.category,
                                           cents: quote.fare.cents, date: now))
             }
@@ -151,6 +163,7 @@ final class FareHunt {
 
     // MARK: Watching
 
+    /// Uber only. Checking Lyft means leaving for its app, which shouldn't happen on a timer.
     func startWatching() {
         guard !isWatching, phase == .results else { return }
         isWatching = true
@@ -165,13 +178,13 @@ final class FareHunt {
                 // One provider may be mid-retry.
                 while isChecking, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(300)) }
                 if Task.isCancelled { return }
-                let before = duel.cheapest?.fare.cents
+                let before = duel.uber?.fare.cents
                 // Its own task, so tapping Stop lets a check that's under way finish.
-                let recheck = Task { await check(Provider.allCases) }
+                let recheck = Task { await check([.uber]) }
                 checkTask = recheck
                 await recheck.value
                 if Task.isCancelled { return }
-                if let before, let after = duel.cheapest?.fare.cents, after < before { dropCount += 1 }
+                if let before, let after = duel.uber?.fare.cents, after < before { dropCount += 1 }
             }
             stopWatching()
         }

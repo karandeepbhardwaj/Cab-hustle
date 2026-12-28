@@ -11,7 +11,7 @@ struct PlanPanel: View {
     let recents: RecentPlaces
     @Binding var pickup: Place?
     @Binding var destination: Place?
-    @Binding var openPage: Provider?
+    @Binding var sheet: SourceSheet?
     let onStart: () -> Void
 
     @State private var editing: Field?
@@ -41,20 +41,21 @@ struct PlanPanel: View {
         }
     }
 
+    private func isReady(_ provider: Provider) -> Bool {
+        provider == .uber ? hunt.uber.account == .connected : hunt.lyft.isSetUp
+    }
+
     private var accountsMenu: some View {
         Menu {
-            ForEach(Provider.allCases) { provider in
-                let connected = hunt.session(provider).account == .connected
-                Button(connected ? "\(provider.name): connected" : "Sign in to \(provider.name)",
-                       systemImage: connected ? "checkmark.circle" : "person.crop.circle") {
-                    openPage = provider
-                }
-            }
+            Button(isReady(.uber) ? "Uber: connected" : "Sign in to Uber",
+                   systemImage: isReady(.uber) ? "checkmark.circle" : "person.crop.circle") { sheet = .uberPage }
+            Button(isReady(.lyft) ? "Lyft: ready" : "Set up Lyft",
+                   systemImage: isReady(.lyft) ? "checkmark.circle" : "square.stack.3d.up") { sheet = .lyftSetup }
         } label: {
             HStack(spacing: 6) {
                 ForEach(Provider.allCases) { provider in
                     ProviderBadge(provider: provider, size: 30)
-                        .opacity(hunt.session(provider).account == .connected ? 1 : 0.4)
+                        .opacity(isReady(provider) ? 1 : 0.4)
                 }
             }
             .frame(minWidth: 44, minHeight: 44)

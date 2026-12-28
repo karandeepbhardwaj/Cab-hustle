@@ -1,19 +1,17 @@
 import SwiftUI
 import WebKit
 
-/// Holds both web pages behind the interface. They must be in the window at a real
-/// size, or iOS suspends them and fares never load.
+/// Holds Uber's page behind the interface. It must be in the window at a real
+/// size, or iOS suspends it and fares never load.
 struct WebStage: UIViewRepresentable {
-    let sessions: [ProviderSession]
+    let session: ProviderSession
 
     func makeUIView(context: Context) -> UIView {
         let stage = UIView()
         stage.isUserInteractionEnabled = false
         stage.accessibilityElementsHidden = true
-        for session in sessions {
-            session.stage = stage
-            session.returnToStage()
-        }
+        session.stage = stage
+        session.returnToStage()
         return stage
     }
 

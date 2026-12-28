@@ -1,11 +1,13 @@
 import Charts
+import PhotosUI
 import SwiftUI
 
 struct ResultsPanel: View {
     @Bindable var hunt: FareHunt
-    @Binding var openPage: Provider?
+    @Binding var sheet: SourceSheet?
 
     @State private var picked: Provider?
+    @State private var screenshot: PhotosPickerItem?
     @Environment(\.openURL) private var openURL
 
     private var duel: Duel { hunt.duel }
@@ -17,7 +19,7 @@ struct ResultsPanel: View {
             if hunt.categories.count > 1 { categoryPicker }
             HStack(alignment: .top, spacing: 12) {
                 ForEach(Provider.allCases) { provider in
-                    FareCard(session: hunt.session(provider), quote: duel[provider],
+                    FareCard(source: hunt.source(provider), quote: duel[provider],
                              isWinner: duel.winner?.provider == provider,
                              isSelected: selected?.provider == provider && duel.uber != nil && duel.lyft != nil) {
                         if duel[provider] != nil {
@@ -30,7 +32,15 @@ struct ResultsPanel: View {
             }
             .fixedSize(horizontal: false, vertical: true)
 
-            if !hunt.categories.isEmpty { watchCard }
+            if hunt.lyft.quotes.isEmpty {
+                PhotosPicker(selection: $screenshot, matching: .screenshots) {
+                    Label("Use a Lyft screenshot", systemImage: "photo.badge.plus")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+            }
+
+            if hunt.uber.status == .ready || hunt.isWatching || !hunt.categories.isEmpty { watchCard }
 
             if let selected, let trip = hunt.trip {
                 Button { book(selected.provider, trip) } label: {
@@ -47,6 +57,15 @@ struct ResultsPanel: View {
         }
         .sensoryFeedback(.selection, trigger: picked)
         .onChange(of: hunt.category) { picked = nil }
+        .onChange(of: screenshot) { _, item in
+            guard let item else { return }
+            screenshot = nil
+            Task {
+                guard let data = try? await item.loadTransferable(type: Data.self),
+                      let image = UIImage(data: data)?.cgImage else { return }
+                await hunt.receiveScreenshot(image)
+            }
+        }
     }
 
     // MARK: Header
@@ -129,7 +148,15 @@ struct ResultsPanel: View {
             HStack(spacing: 12) {
                 watchStatus
                 Spacer(minLength: 0)
-                Button(hunt.isWatching ? "Stop" : "Watch prices",
+                Button("Check both again", systemImage: "arrow.clockwise") { hunt.refresh() }
+                    .labelStyle(.iconOnly)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .background(.white.opacity(0.1), in: .circle)
+                    .buttonStyle(PressableStyle())
+                    .disabled(hunt.isChecking)
+                Button(hunt.isWatching ? "Stop" : "Watch Uber",
                        systemImage: hunt.isWatching ? "stop.fill" : "waveform.path.ecg") {
                     hunt.isWatching ? hunt.stopWatching() : hunt.startWatching()
                 }
@@ -176,11 +203,12 @@ struct ResultsPanel: View {
     // MARK: Actions
 
     private func recover(_ provider: Provider) {
-        switch hunt.session(provider).status {
-        case .needsSignIn, .needsYou: openPage = provider
+        switch hunt.source(provider).status {
+        case .needsSetup: sheet = .lyftSetup
+        case .needsSignIn, .needsYou: sheet = .uberPage
         case .failed, .unavailable, .idle: hunt.retry(provider)
         case .loading: break
-        case .ready: openPage = provider
+        case .ready: if provider == .uber { sheet = .uberPage } else { hunt.retry(.lyft) }
         }
     }
 
@@ -193,21 +221,33 @@ struct ResultsPanel: View {
 }
 
 private struct FareCard: View {
-    let session: ProviderSession
+    let source: any FareSource
     let quote: Quote?
     let isWinner: Bool
     let isSelected: Bool
     let action: () -> Void
 
     private var problem: (title: String, action: String) {
-        switch session.status {
+        switch source.status {
+        case .needsSetup: ("One-time setup", "Set up")
         case .needsSignIn: ("Signed out", "Sign in")
         case .needsYou: ("Couldn't find a fare", "Open page")
         case .unavailable: ("No rides right now", "Try again")
         case .failed(let message): (message, "Try again")
-        case .ready: ("Doesn't offer this ride", "Open page")
+        case .ready: ("Didn't see this ride", source.provider == .uber ? "Open page" : "Check again")
         case .idle: ("Not checked", "Check")
         case .loading: ("Reading fares", "")
+        }
+    }
+
+    /// Fares go stale quickly, so say so once one is a couple of minutes old.
+    private var age: some View {
+        TimelineView(.periodic(from: .now, by: 20)) { context in
+            if let checked = source.checkedAt, context.date.timeIntervalSince(checked) >= 120 {
+                Text("\(Int(context.date.timeIntervalSince(checked) / 60)) min old")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.aurora[4])
+            }
         }
     }
 
@@ -215,8 +255,8 @@ private struct FareCard: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    ProviderBadge(provider: session.provider, size: 26)
-                    Text(session.provider.name).font(.headline).lineLimit(1)
+                    ProviderBadge(provider: source.provider, size: 26)
+                    Text(source.provider.name).font(.headline).lineLimit(1)
                     Spacer(minLength: 0)
                     if isWinner {
                         Text("Lower")
@@ -238,6 +278,7 @@ private struct FareCard: View {
                         .font(.footnote)
                         .foregroundStyle(.white.opacity(0.65))
                         .lineLimit(2)
+                    age
                 } else {
                     Text(problem.title)
                         .font(.subheadline)
@@ -253,15 +294,15 @@ private struct FareCard: View {
             .multilineTextAlignment(.leading)
             .padding(14)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .card(highlight: isSelected ? session.provider.color : nil)
+            .card(highlight: isSelected ? source.provider.color : nil)
             .contentShape(.rect)
-            .opacity(session.status.isWorking ? 0.6 : 1)
+            .opacity(source.status.isWorking ? 0.6 : 1)
             .animation(.smooth, value: quote)
         }
         .buttonStyle(PressableStyle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier("fare-\(session.provider.rawValue)")
+        .accessibilityIdentifier("fare-\(source.provider.rawValue)")
     }
 }
 

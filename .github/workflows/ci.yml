@@ -19,8 +19,10 @@ jobs:
         include:
           - { name: unit, only: CabHustleTests }
           - { name: ui-compare, only: CabHustleUITests/HuntUITests/testComparesThenWatches }
-          - { name: ui-signed-out, only: CabHustleUITests/HuntUITests/testSignedOutSideOffersSignIn }
-          - { name: ui-screens, only: CabHustleUITests/HuntUITests/testIntro -only-testing:CabHustleUITests/HuntUITests/testSearchOpens }
+          - { name: ui-signed-out, only: CabHustleUITests/HuntUITests/testSignedOutUberOffersSignIn }
+          - { name: ui-setup, only: CabHustleUITests/HuntUITests/testLyftSetup }
+          - { name: ui-intro, only: CabHustleUITests/HuntUITests/testIntro }
+          - { name: ui-search, only: CabHustleUITests/HuntUITests/testSearchOpens }
     steps:
       - uses: actions/checkout@v4
       - name: Test

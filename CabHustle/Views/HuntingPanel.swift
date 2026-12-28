@@ -15,7 +15,7 @@ struct HuntingPanel: View {
                 }
             }
             HStack(spacing: 12) {
-                ForEach(Provider.allCases) { LaneCard(session: hunt.session($0)) }
+                ForEach(Provider.allCases) { LaneCard(source: hunt.source($0)) }
             }
             Button("Cancel") { hunt.finish() }
                 .font(.headline)
@@ -26,15 +26,17 @@ struct HuntingPanel: View {
 }
 
 private struct LaneCard: View {
-    let session: ProviderSession
+    let source: any FareSource
 
     private var fare: String? {
-        (session.quotes.first { $0.category == .standard } ?? session.quotes.first)?.fare.text
+        (source.quotes.first { $0.category == .standard } ?? source.quotes.first)?.fare.text
     }
 
     private var note: String {
-        switch session.status {
-        case .idle, .loading: "Reading fares"
+        switch source.status {
+        case .idle: "Up next"
+        case .loading: source.provider == .uber ? "Reading fares" : "Opening Lyft"
+        case .needsSetup: "Needs setup"
         case .ready: "Got it"
         case .needsSignIn: "Sign in needed"
         case .needsYou: "Needs a look"
@@ -46,8 +48,8 @@ private struct LaneCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                ProviderBadge(provider: session.provider, size: 28)
-                Text(session.provider.name).font(.headline)
+                ProviderBadge(provider: source.provider, size: 28)
+                Text(source.provider.name).font(.headline)
             }
             ZStack(alignment: .leading) {
                 Text(fare ?? "$00.00")
@@ -56,16 +58,16 @@ private struct LaneCard: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .opacity(fare == nil ? 0 : 1)
-                if fare == nil, session.status.isWorking { Shimmer().frame(height: 22) }
+                if fare == nil, source.status.isWorking { Shimmer().frame(height: 22) }
             }
             Text(note).font(.footnote).foregroundStyle(.white.opacity(0.65))
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card(highlight: session.status == .ready ? session.provider.color.opacity(0.6) : nil)
-        .animation(.smooth, value: session.status)
+        .card(highlight: source.status == .ready ? source.provider.color.opacity(0.6) : nil)
+        .animation(.smooth, value: source.status)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(session.provider.name): \(fare ?? note)")
+        .accessibilityLabel("\(source.provider.name): \(fare ?? note)")
     }
 }
 
