@@ -2,6 +2,10 @@
 
 Checks Uber and Lyft for the same trip and shows you the cheaper ride. Built for Toronto and Montréal.
 
+![Planning a trip, checking both apps, comparing fares and watching Uber](docs/screens.png)
+
+*Screenshots use stand-in fares.*
+
 1. Pick where you're going and tap **Compare fares**.
 2. The edges of the screen glow while Uber's fares are read in the background.
 3. Lyft opens for a few seconds, its fares are read off the screen, and you're brought back.
