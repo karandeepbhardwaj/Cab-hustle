@@ -38,6 +38,15 @@ struct LivePanel: View {
                 .foregroundStyle(.white.opacity(0.65))
                 .fixedSize(horizontal: false, vertical: true)
 
+            if !live.isRecording {
+                // Off by default, and apps can't read or change it.
+                Label("To see alerts while recording, turn on Settings › Notifications › Screen Sharing › Allow Notifications.",
+                      systemImage: "bell.badge")
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.65))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             mainButton
         }
         .animation(.smooth, value: live.snapshot)
@@ -64,7 +73,7 @@ struct LivePanel: View {
 
     private var hint: String {
         live.isRecording
-            ? "Flip between the apps as much as you like. You'll get a notification when a fare is read or the cheaper app changes."
+            ? "Flip between the apps as much as you like. Come back here any time to see which is cheaper."
             : "Start a screen recording, then open each app. Fares are read as they appear, and nothing is saved."
     }
 

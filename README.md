@@ -22,6 +22,9 @@ Checks Uber and Lyft for the same trip and shows you the cheaper ride. Built for
 3. Each fare is read as it appears. You get a notification with the first fare, then one whenever the cheaper app
    or a price changes. Tap it to jump to the app it names.
 
+iOS hides notification banners during a recording unless you turn on **Settings → Notifications → Screen Sharing → Allow
+Notifications**. Without it, Live still works: come back to Cab Hustle to see which is cheaper.
+
 The recording stops when you close Live in Cab Hustle, or after 30 minutes. Live needs no Shortcut and no Uber sign-in here.
 
 ## How it works
