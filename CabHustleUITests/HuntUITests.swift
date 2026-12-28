@@ -89,6 +89,8 @@ final class HuntUITests: XCTestCase {
         snap("5-watching")
         app.buttons["Stop"].tap()
         XCTAssertTrue(app.buttons["Watch Uber"].waitForExistence(timeout: 5))
+        app.buttons["New trip"].tap()
+        XCTAssertTrue(app.staticTexts["Where to?"].waitForExistence(timeout: 5))
     }
 
     func testSignedOutUberOffersSignIn() {
@@ -140,7 +142,10 @@ final class HuntUITests: XCTestCase {
         sleep(1)
         snap("12-live-verdict")
         app.buttons["End live"].tap()
-        XCTAssertTrue(app.staticTexts["Where to?"].waitForExistence(timeout: 5))
+        let returned = app.staticTexts["Where to?"].waitForExistence(timeout: 5)
+        snap("13-live-closed")
+        try? app.debugDescription.write(toFile: "/tmp/shots/tree.txt", atomically: true, encoding: .utf8)
+        XCTAssertTrue(returned)
     }
 
     func testSearchOpens() {
