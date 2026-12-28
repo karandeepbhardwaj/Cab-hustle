@@ -33,9 +33,13 @@ jobs:
           names = [d for r, ds in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in ds if 'iPhone' in d['name'] and 'Pro' in d['name'] and 'Max' not in d['name']]
           print(names[-1]['udid'])")
           xcrun simctl boot "$device" || true
+          set -o pipefail
           xcodebuild test -project CabHustle.xcodeproj -scheme CabHustle \
             -only-testing:${{ matrix.only }} -parallel-testing-enabled NO \
-            -destination "id=$device" CODE_SIGNING_ALLOWED=NO
+            -destination "id=$device" CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/test.log"
+      - name: Show what failed
+        if: failure()
+        run: grep -E "error:|✘" "$RUNNER_TEMP/test.log" | sort -u | head -20 | sed 's/^/::error::/'
   release:
     runs-on: macos-26
     timeout-minutes: 20

@@ -13,6 +13,9 @@ final class LiveMode: NSObject {
 
     @ObservationIgnored private let store = LiveStore()
     @ObservationIgnored private var poll: Task<Void, Never>?
+    #if DEBUG
+    @ObservationIgnored private var fixtureTracker = LiveTracker()
+    #endif
 
     override init() {
         super.init()
@@ -28,15 +31,23 @@ final class LiveMode: NSObject {
         snapshot = nil
         isRecording = false
         store.snapshot = nil
+        #if DEBUG
+        fixtureTracker = LiveTracker()
+        #endif
         store.session = LiveStore.Session(trip: trip, startedAt: .now)
         #if DEBUG
-        if Fixtures.isActive {
-            poll = Task { await playFixtures() }
-            return
-        }
+        if Fixtures.isActive { return }
         #endif
         Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }
         startPolling()
+    }
+
+    func open(_ provider: Provider) async {
+        guard let trip = trip ?? store.session?.trip else { return }
+        #if DEBUG
+        if Fixtures.isActive { return await showFixture(provider) }
+        #endif
+        await provider.openApp(for: trip)
     }
 
     /// Removing the session tells the recorder to stop.
@@ -83,20 +94,18 @@ final class LiveMode: NSObject {
     }
 
     #if DEBUG
-    /// Runs drawn screens through the same reader and tracker the recorder uses.
-    private func playFixtures() async {
-        var tracker = LiveTracker()
-        try? await Task.sleep(for: .seconds(5))
-        for screen in [Fixtures.uberScreen(), Fixtures.lyftScreen(), Fixtures.uberScreen(standard: "$46.20")] {
-            for _ in 0..<2 {
-                guard !Task.isCancelled else { return }
-                let lines = await Task.detached { (try? ScreenshotReader.recognize(screen, level: .fast)) ?? [] }.value
-                _ = tracker.ingest(lines)
-            }
-            isRecording = true
-            snapshot = LiveStore.Snapshot(quotes: tracker.quotes, history: tracker.history, heartbeat: .now)
-            try? await Task.sleep(for: .seconds(12))
+    /// Stands in for opening an app: runs a drawn screen through the same reader and tracker the recorder uses.
+    private func showFixture(_ provider: Provider) async {
+        let seenBefore = fixtureTracker.quotes.contains { $0.quote.provider == provider }
+        let screen = switch provider {
+        case .uber: Fixtures.uberScreen(standard: seenBefore ? "$46.20" : "$52.64")
+        case .lyft: Fixtures.lyftScreen()
         }
+        let lines = await Task.detached { (try? ScreenshotReader.recognize(screen, level: .fast)) ?? [] }.value
+        guard trip != nil else { return }
+        for _ in 0..<2 { _ = fixtureTracker.ingest(lines) }
+        isRecording = true
+        snapshot = LiveStore.Snapshot(quotes: fixtureTracker.quotes, history: fixtureTracker.history, heartbeat: .now)
     }
     #endif
 }
@@ -119,7 +128,7 @@ extension LiveMode: UNUserNotificationCenterDelegate {
     }
 
     private func openFromNotification(_ provider: Provider?) async {
-        guard let provider, let trip = trip ?? store.session?.trip else { return }
-        await provider.openApp(for: trip)
+        guard let provider else { return }
+        await open(provider)
     }
 }

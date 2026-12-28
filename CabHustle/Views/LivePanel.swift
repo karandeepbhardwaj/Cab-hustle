@@ -23,7 +23,7 @@ struct LivePanel: View {
                              problem: live.isRecording ? ("Not seen yet", "Open \(provider.name)") : ("Not seen yet", ""),
                              isWinner: duel.winner?.provider == provider,
                              isSelected: duel.winner?.provider == provider) {
-                        Task { await provider.openApp(for: trip) }
+                        Task { await live.open(provider) }
                     }
                 }
             }
@@ -108,10 +108,10 @@ struct LivePanel: View {
         if !live.isRecording {
             BroadcastButton()
         } else if let missing {
-            Button("Open \(missing.name)") { Task { await missing.openApp(for: trip) } }
+            Button("Open \(missing.name)") { Task { await live.open(missing) } }
                 .buttonStyle(PrimaryButtonStyle(tint: missing.color))
         } else if let best = duel.cheapest {
-            Button { Task { await best.provider.openApp(for: trip) } } label: {
+            Button { Task { await live.open(best.provider) } } label: {
                 Text("Book \(best.provider.name) · \(best.fare.text)").contentTransition(.numericText())
             }
             .buttonStyle(PrimaryButtonStyle(tint: best.provider.color))

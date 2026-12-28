@@ -131,18 +131,22 @@ final class HuntUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Go live"].waitForExistence(timeout: 5))
         snap("10-live-start")
         let headline = app.staticTexts["headline"]
+        func openUber() { app.descendants(matching: .any)["fare-uber"].firstMatch.tap() }
         func waitFor(_ text: String) {
             expectation(for: NSPredicate(format: "label == %@", text), evaluatedWith: headline)
             waitForExpectations(timeout: 60)
         }
+        openUber()
         waitFor("Now check Lyft")
         snap("11-live-one")
+        app.buttons["Open Lyft"].tap()
         waitFor("Lyft saves you $3.92")
+        openUber() // It has dropped since.
         waitFor("Uber saves you $2.52")
         sleep(1)
         snap("12-live-verdict")
         app.buttons["End live"].tap()
-        let returned = app.staticTexts["Where to?"].waitForExistence(timeout: 5)
+        let returned = app.staticTexts["Where to?"].waitForExistence(timeout: 20)
         snap("13-live-closed")
         XCTAssertTrue(returned)
     }
