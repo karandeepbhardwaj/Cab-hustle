@@ -21,11 +21,8 @@ struct AuroraGlow: View {
                               height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom)
             TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || !isOn)) { context in
                 let time = reduceMotion ? 0 : context.date.timeIntervalSince(start)
-                ZStack {
-                    colours(at: time * 0.7)
-                    colours(at: 2 - time * 0.9).opacity(0.45)
-                }
-                .opacity(reduceMotion ? 0.8 : 0.86 + 0.14 * sin(time * 2.1))
+                colours(at: time * 0.7)
+                    .opacity(reduceMotion ? 0.8 : 0.86 + 0.14 * sin(time * 2.1))
             }
             .mask { edge?.resizable() }
             .ignoresSafeArea()

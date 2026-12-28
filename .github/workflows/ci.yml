@@ -43,6 +43,7 @@ jobs:
           mkdir /tmp/out && cd /tmp/out && git init -q -b ci-results-unit
           cp /tmp/shots/* . || true
           grep -E "error:|✘|↳|Saw:|\*\* TEST|    t = " /tmp/build.log | tail -300 > log.txt || true
+          grep -E "Test Case.*(passed|failed)|Executed [0-9]+ test" /tmp/build.log > runs.txt || true
           echo "$GITHUB_SHA" > sha.txt
           git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "CI results"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ${{ matrix.name == 'unit' && 'ci-results-unit:ci-results-unit' || 'ci-results-unit:ci-results' }}

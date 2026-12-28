@@ -17,6 +17,8 @@ Checks Uber and Lyft for the same trip and shows you the cheaper ride. Built for
 
 ## Live: it watches while you flip
 
+<img src="docs/live.png" alt="Live mode: choosing a trip, starting the recording, the first fare, and the verdict" width="800">
+
 1. Switch to **Live**, tap **Compare fares**, then **Start recording**.
 2. Open Uber and Lyft, and flip between them as often as you like.
 3. Each fare is read as it appears. You get a notification with the first fare, then one whenever the cheaper app
