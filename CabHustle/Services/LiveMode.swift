@@ -90,7 +90,7 @@ final class LiveMode: NSObject {
         for screen in [Fixtures.uberScreen(), Fixtures.lyftScreen(), Fixtures.uberScreen(standard: "$46.20")] {
             for _ in 0..<2 {
                 guard !Task.isCancelled else { return }
-                let lines = (try? ScreenshotReader.recognize(screen, level: .fast)) ?? []
+                let lines = await Task.detached { (try? ScreenshotReader.recognize(screen, level: .fast)) ?? [] }.value
                 _ = tracker.ingest(lines)
             }
             isRecording = true
