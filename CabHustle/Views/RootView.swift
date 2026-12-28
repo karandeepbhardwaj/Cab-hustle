@@ -80,13 +80,13 @@ struct RootView: View {
         .frame(maxWidth: .infinity)
         .background {
             UnevenRoundedRectangle(topLeadingRadius: 36, topTrailingRadius: 36, style: .continuous)
-                .fill(Theme.ink.opacity(0.94))
+                .fill(Theme.ink)
                 .overlay(alignment: .top) {
                     UnevenRoundedRectangle(topLeadingRadius: 36, topTrailingRadius: 36, style: .continuous)
                         .stroke(LinearGradient(colors: [.white.opacity(0.18), .clear], startPoint: .top, endPoint: .center))
                 }
                 .ignoresSafeArea(edges: .bottom)
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panelHeight = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.bottom } action: { panelHeight = $0 }
     }
 }

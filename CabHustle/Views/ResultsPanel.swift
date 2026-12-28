@@ -216,12 +216,13 @@ private struct FareCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     ProviderBadge(provider: session.provider, size: 26)
-                    Text(session.provider.name).font(.headline)
+                    Text(session.provider.name).font(.headline).lineLimit(1)
                     Spacer(minLength: 0)
                     if isWinner {
                         Text("Lower")
                             .font(.caption.weight(.bold))
                             .foregroundStyle(.black)
+                            .fixedSize()
                             .padding(.horizontal, 8).padding(.vertical, 3)
                             .background(Theme.mint, in: .capsule)
                     }
@@ -279,7 +280,7 @@ private struct PriceChart: View {
             LineMark(x: .value("Time", point.date), y: .value("Fare", Double(point.cents) / 100))
                 .foregroundStyle(by: .value("App", point.provider.name))
                 .lineStyle(.init(lineWidth: 2.5, lineCap: .round))
-                .interpolationMethod(.monotone)
+                .interpolationMethod(.linear)
             PointMark(x: .value("Time", point.date), y: .value("Fare", Double(point.cents) / 100))
                 .foregroundStyle(by: .value("App", point.provider.name))
                 .symbolSize(28)

@@ -51,11 +51,10 @@ struct PlanPanel: View {
                 }
             }
         } label: {
-            HStack(spacing: -8) {
+            HStack(spacing: 6) {
                 ForEach(Provider.allCases) { provider in
                     ProviderBadge(provider: provider, size: 30)
                         .opacity(hunt.session(provider).account == .connected ? 1 : 0.4)
-                        .overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(Theme.ink, lineWidth: 2) }
                 }
             }
             .frame(minWidth: 44, minHeight: 44)

@@ -3,13 +3,16 @@ import SwiftUI
 /// Light that runs around the edge of the screen while fares are being read.
 struct AuroraGlow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Time is measured from here: angles counted from 2001 are too big for the gradient's
+    /// precision, and it collapses to one colour.
+    @State private var start = Date.now
 
     var body: some View {
         GeometryReader { proxy in
             // Phones with a Home indicator have rounded screens; the SE doesn't.
             let radius: CGFloat = proxy.safeAreaInsets.bottom > 0 ? 55 : 0
             TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { context in
-                let time = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
+                let time = reduceMotion ? 0 : context.date.timeIntervalSince(start)
                 ZStack {
                     ring(radius, width: 64, blur: 38, time: time * 0.6, opacity: 0.55)
                     ring(radius, width: 26, blur: 14, time: -time * 0.85 + 2, opacity: 0.7)

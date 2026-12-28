@@ -17,8 +17,7 @@ struct TripMap: View {
         Map(position: $camera, interactionModes: []) {
             if let route {
                 MapPolyline(route.polyline)
-                    .stroke(.linearGradient(colors: [Theme.mint, Theme.aurora[2]], startPoint: .leading, endPoint: .trailing),
-                            style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                    .stroke(.white, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
             }
             if let pickup {
                 Annotation(pickup.name, coordinate: pickup.coordinate) {
@@ -29,7 +28,7 @@ struct TripMap: View {
             }
             if let destination {
                 Annotation(destination.name, coordinate: destination.coordinate) {
-                    RoundedRectangle(cornerRadius: 3).fill(Theme.mint).frame(width: 12, height: 12)
+                    RoundedRectangle(cornerRadius: 3).fill(.white).frame(width: 12, height: 12)
                         .padding(4).background(.black, in: .rect(cornerRadius: 6))
                 }
                 .annotationTitles(.hidden)
@@ -38,6 +37,7 @@ struct TripMap: View {
         .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
         .mapControlVisibility(.hidden)
         .safeAreaPadding(.bottom, bottomInset)
+        .saturation(0.35)
         .accessibilityHidden(true)
         .task(id: Ends(pickup: pickup, destination: destination)) {
             route = nil

@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: ["**", "!ci-results"]
+    branches: ["**", "!ci-results-*"]
   pull_request:
 concurrency:
   group: ci-${{ github.ref }}
@@ -10,33 +10,46 @@ permissions:
   contents: write
 jobs:
   test:
+    name: ${{ matrix.name }}
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: unit, only: CabHustleTests }
+          - { name: ui-compare, only: CabHustleUITests/HuntUITests/testComparesThenWatches }
+          - { name: ui-signed-out, only: CabHustleUITests/HuntUITests/testSignedOutSideOffersSignIn }
+          - { name: ui-screens, only: CabHustleUITests/HuntUITests/testIntro -only-testing:CabHustleUITests/HuntUITests/testSearchOpens }
     steps:
       - uses: actions/checkout@v4
       - name: Test
         run: |
           set -o pipefail
           mkdir -p /tmp/shots
-          xcodebuild -version
           device=$(xcrun simctl list devices available -j | python3 -c "
           import json, sys
           names = [d for r, ds in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in ds if 'iPhone' in d['name'] and 'Pro' in d['name'] and 'Max' not in d['name']]
           print(names[-1]['udid'])")
+          xcrun simctl boot "$device" || true
           TEST_RUNNER_SNAPSHOT_DIR=/tmp/shots xcodebuild test -project CabHustle.xcodeproj -scheme CabHustle \
-            -destination "id=$device" -resultBundlePath result.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/build.log
-      - name: Release build
-        run: |
-          set -o pipefail
-          xcodebuild build -project CabHustle.xcodeproj -scheme CabHustle -configuration Release \
-            -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO 2>&1 | tee -a /tmp/build.log | tail -5
+            -only-testing:${{ matrix.only }} -parallel-testing-enabled NO \
+            -destination "id=$device" CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/build.log
       - name: Publish results branch
         if: always()
         run: |
-          mkdir /tmp/out && cd /tmp/out && git init -q -b ci-results
+          mkdir /tmp/out && cd /tmp/out && git init -q -b ci-results-${{ matrix.name }}
           cp /tmp/shots/*.png . || true
-          grep -E "error:|warning:|✘|✔|passed|failed|Failing|BUILD|TEST|Xcode [0-9]" /tmp/build.log | sort -u | tail -400 > log.txt || true
-          tail -60 /tmp/build.log > tail.txt || true
+          grep -E "error:|warning:|✘|✔|passed|failed|Failing|BUILD|TEST" /tmp/build.log | grep -v "not stripping" | sort -u | tail -400 > log.txt || true
           echo "$GITHUB_SHA" > sha.txt
           git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "CI results"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-results
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-results-${{ matrix.name }}
+  release:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release build
+        run: |
+          xcodebuild build -project CabHustle.xcodeproj -scheme CabHustle -configuration Release \
+            -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO -quiet
